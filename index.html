@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HabiQuest">
+<title>HabiQuest</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a1a;--panel:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+  --gold:#ffd700;--gold2:#ffaa00;--purple:#7c3aed;--purple2:#a855f7;
+  --cyan:#22d3ee;--green:#4ade80;--red:#f87171;--orange:#fb923c;
+  --text:#e2e8f0;--text2:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 15% 20%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 75% 8%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 45% 55%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 65%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(2px 2px at 92% 30%,rgba(255,215,0,.25) 0%,transparent 100%),
+    radial-gradient(2px 2px at 5% 45%,rgba(168,85,247,.2) 0%,transparent 100%)}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 90px;position:relative;z-index:1}
+.page{display:none}.page.active{display:block}
+
+/* HEADER */
+header{background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(15,15,42,.95));border:1px solid rgba(124,58,237,.4);border-radius:20px;padding:14px 18px;margin-bottom:12px;backdrop-filter:blur(12px);position:relative;overflow:hidden}
+header::after{content:’’;position:absolute;top:-50%;right:-20%;width:180px;height:180px;background:radial-gradient(circle,rgba(124,58,237,.2),transparent 70%);pointer-events:none}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.logo{font-family:‘Orbitron’,monospace;font-size:19px;font-weight:900;background:linear-gradient(90deg,var(–gold),var(–purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.level-badge{background:linear-gradient(135deg,var(–gold2),var(–gold));color:#1a1000;font-family:‘Orbitron’,monospace;font-weight:700;font-size:11px;padding:5px 11px;border-radius:18px;box-shadow:0 0 20px rgba(255,170,0,.4);animation:goldPulse 3s ease-in-out infinite}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 20px rgba(255,170,0,.4)}50%{box-shadow:0 0 35px rgba(255,170,0,.7)}}
+.points-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.points-label{font-size:11px;color:var(–text2)}
+.points-value{font-family:‘Orbitron’,monospace;color:var(–gold);font-size:17px;font-weight:700}
+.points-next{font-size:10px;color:var(–text2);margin-left:auto}
+.xp-bar-wrap{background:rgba(255,255,255,.08);border-radius:8px;height:8px;overflow:hidden;position:relative}
+.xp-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,var(–purple),var(–purple2),var(–cyan));transition:width .8s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 8px rgba(124,58,237,.6);position:relative}
+.xp-bar::after{content:’’;position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:shimmer 2s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+/* CARD */
+.card{background:var(–panel);border:1px solid var(–border);border-radius:16px;padding:13px 15px;margin-bottom:12px;backdrop-filter:blur(5px)}
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(–text2);margin-bottom:8px}
+.page-title{font-family:‘Orbitron’,monospace;font-size:14px;color:var(–purple2);margin-bottom:12px}
+
+/* ===== API KEY CARD ===== */
+.api-key-card{background:linear-gradient(135deg,rgba(34,211,238,.07),rgba(6,182,212,.03));border:1px solid rgba(34,211,238,.25);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.api-key-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.api-key-title{font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:2px}
+.api-key-sub{font-size:11px;color:#64748b}
+.api-key-status{font-size:20px;margin-left:auto;flex-shrink:0}
+.api-key-input-row{display:flex;gap:8px;margin-bottom:8px}
+.api-key-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;color:#e2e8f0;font-size:12px;font-family:monospace;outline:none;transition:border-color .2s}
+.api-key-input:focus{border-color:rgba(34,211,238,.5)}
+.api-key-save-btn{background:linear-gradient(135deg,#22d3ee,#06b6d4);border:none;border-radius:10px;padding:10px 16px;color:#001a1f;font-size:12px;font-weight:700;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.api-key-save-btn:hover{opacity:.85}
+.api-key-hint{font-size:11px;color:#64748b;line-height:1.5}
+.api-key-clear-btn{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:7px 14px;color:#f87171;font-size:11px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;transition:all .2s}
+.api-key-clear-btn:hover{background:rgba(248,113,113,.2)}
+
+/* ===== GACHA ===== */
+.gacha-pt-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.gacha-pt-label{font-size:12px;color:#94a3b8}
+.gacha-pt-val{font-family:‘Orbitron’,monospace;font-size:16px;color:#ffd700;font-weight:700}
+.gacha-machine{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(168,85,247,.08));border:2px solid rgba(124,58,237,.3);border-radius:24px;padding:28px 20px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden}
+.gacha-machine::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(168,85,247,.12),transparent 60%);pointer-events:none}
+.gacha-ball{font-size:72px;margin-bottom:10px;display:block;cursor:pointer;transition:transform .15s;filter:drop-shadow(0 0 18px rgba(168,85,247,.5));animation:ballFloat 3s ease-in-out infinite}
+@keyframes ballFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+.gacha-ball.spin{animation:ballSpin .5s linear infinite}
+@keyframes ballSpin{to{transform:rotate(360deg) scale(1.1)}}
+.gacha-machine-label{font-size:12px;color:#94a3b8;margin-bottom:16px}
+.gacha-cost-row{display:flex;gap:10px;justify-content:center}
+.gacha-btn-single{flex:1;max-width:140px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 8px;color:#e2e8f0;font-size:13px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;transition:all .2s;line-height:1.6}
+.gacha-btn-single span{font-family:‘Orbitron’,monospace;font-size:11px;color:#94a3b8;display:block}
+.gacha-btn-single:hover{background:rgba(255,255,255,.12)}
+.gacha-btn-ten{flex:1;max-width:140px;background:linear-gradient(135deg,rgba(124,58,237,.4),rgba(168,85,247,.25));border:1px solid rgba(168,85,247,.5);border-radius:14px;padding:12px 8px;color:#e2e8f0;font-size:13px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;transition:all .2s;line-height:1.6;box-shadow:0 0 16px rgba(124,58,237,.25)}
+.gacha-btn-ten span{font-family:‘Orbitron’,monospace;font-size:11px;color:#c4b5fd;display:block}
+.gacha-btn-ten:hover{box-shadow:0 0 28px rgba(124,58,237,.45);transform:translateY(-2px)}
+.gacha-rates-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.gacha-rates-title{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.gacha-rates-row{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;color:#94a3b8}
+.gacha-rates-pct{margin-left:auto;font-family:‘Orbitron’,monospace;font-size:11px;color:#e2e8f0}
+.rarity-n{background:#475569;color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:‘Orbitron’,monospace;min-width:28px;text-align:center;display:inline-block}
+.rarity-r{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:‘Orbitron’,monospace;min-width:28px;text-align:center;display:inline-block}
+.rarity-sr{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:‘Orbitron’,monospace;min-width:28px;text-align:center;display:inline-block}
+.rarity-ssr{background:linear-gradient(135deg,#b45309,#fbbf24);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:‘Orbitron’,monospace;min-width:28px;text-align:center;display:inline-block;animation:ssrGlow 2s ease-in-out infinite}
+@keyframes ssrGlow{0%,100%{box-shadow:0 0 6px rgba(251,191,36,.4)}50%{box-shadow:0 0 14px rgba(251,191,36,.8)}}
+.gacha-inventory-title{font-size:12px;color:#94a3b8;margin-bottom:8px}
+.gacha-inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.gacha-item-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 8px;text-align:center;position:relative}
+.gacha-item-card.rarity-r-bg{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.05)}
+.gacha-item-card.rarity-sr-bg{border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.06)}
+.gacha-item-card.rarity-ssr-bg{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.07);animation:ssrCardGlow 2s ease-in-out infinite}
+@keyframes ssrCardGlow{0%,100%{box-shadow:0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 12px rgba(251,191,36,.2)}}
+.gacha-item-emoji{font-size:28px;display:block;margin-bottom:5px}
+.gacha-item-name{font-size:10px;color:#e2e8f0;font-weight:600;margin-bottom:2px}
+.gacha-item-count{font-family:‘Orbitron’,monospace;font-size:9px;color:#64748b}
+.gacha-item-effect{font-size:9px;color:#94a3b8;line-height:1.3;margin-top:3px}
+.gacha-item-rarity{position:absolute;top:5px;right:5px}
+.gacha-result-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:450;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.gacha-result-overlay.show{opacity:1;pointer-events:all}
+.gacha-result-title{font-family:‘Orbitron’,monospace;font-size:16px;color:#e2e8f0;margin-bottom:20px;letter-spacing:3px}
+.gacha-result-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:380px;margin-bottom:24px}
+.gacha-result-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 14px;text-align:center;width:90px;transform:scale(0);animation:resultPop .4s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes resultPop{to{transform:scale(1)}}
+.gacha-result-item.is-ssr{background:linear-gradient(135deg,rgba(180,83,9,.25),rgba(251,191,36,.1));border-color:rgba(251,191,36,.5)}
+.gacha-result-item.is-sr{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.4)}
+.gacha-result-emoji{font-size:32px;display:block;margin-bottom:5px}
+.gacha-result-name{font-size:10px;color:#e2e8f0;font-weight:700}
+.gacha-close-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px 36px;color:#e2e8f0;font-size:13px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;transition:all .2s}
+.gacha-close-btn:hover{background:rgba(255,255,255,.18)}
+
+/* ===== AI ADVICE ===== */
+.ai-summary-card{background:linear-gradient(135deg,rgba(15,25,40,.95),rgba(10,10,26,.98));border:1px solid rgba(34,211,238,.25);border-radius:18px;padding:16px;margin-bottom:16px}
+.ai-summary-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ai-avatar{font-size:32px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(34,211,238,.5))}
+.ai-summary-title{font-family:‘Orbitron’,monospace;font-size:12px;color:#22d3ee;margin-bottom:2px}
+.ai-summary-sub{font-size:10px;color:#64748b}
+.ai-summary-body{font-size:13px;color:#cbd5e1;line-height:1.7;white-space:pre-wrap}
+.ai-loading{display:flex;gap:6px;align-items:center;padding:8px 0}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#22d3ee;animation:dotPulse 1.2s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:.2s}
+.ai-dot:nth-child(3){animation-delay:.4s}
+@keyframes dotPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.ai-chat-title{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.ai-chat-box{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;max-height:300px;overflow-y:auto;scroll-behavior:smooth}
+.ai-chat-msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.6;color:#e2e8f0}
+.ai-chat-msg.user{background:rgba(124,58,237,.3);border:1px solid rgba(124,58,237,.4);align-self:flex-end;border-bottom-right-radius:4px}
+.ai-chat-msg.ai{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);align-self:flex-start;border-bottom-left-radius:4px;color:#cbd5e1}
+.ai-quick-btns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.ai-quick-btn{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.18);border-radius:20px;padding:7px 13px;color:#94a3b8;font-size:11px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;transition:all .2s}
+.ai-quick-btn:hover{background:rgba(34,211,238,.15);color:#e2e8f0;border-color:rgba(34,211,238,.4)}
+.ai-input-row{display:flex;gap:8px}
+.ai-input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 14px;color:#e2e8f0;font-size:13px;font-family:‘Noto Sans JP’,sans-serif;outline:none;transition:border-color .2s}
+.ai-input:focus{border-color:rgba(34,211,238,.4)}
+.ai-send-btn{background:linear-gradient(135deg,#22d3ee,#06b6d4);border:none;border-radius:12px;padding:11px 18px;color:#001a1f;font-size:12px;font-weight:700;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;white-space:nowrap}
+.ai-send-btn:hover{opacity:.85}
+
+/* ===== NEW HOME LAYOUT ===== */
+.home-top-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+/* ストリークカード */
+.home-streak-card{background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.25);border-radius:18px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.home-streak-fire{font-size:36px;line-height:1;filter:drop-shadow(0 0 8px rgba(251,146,60,.6));margin-bottom:2px}
+.home-streak-count{font-family:‘Orbitron’,monospace;font-size:34px;font-weight:900;color:#fb923c;line-height:1}
+.home-streak-label{font-size:11px;font-weight:700;color:#e2e8f0;margin-top:3px}
+.home-streak-sub{font-size:10px;color:#94a3b8}
+
+/* 相棒カード */
+.home-companion-card{background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.25);border-radius:18px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;transition:border-color .3s}
+.home-companion-card.warning{border-color:rgba(251,146,60,.4)}
+.home-companion-card.danger{border-color:rgba(248,113,113,.5)}
+.home-companion-sprite{font-size:40px;line-height:1;filter:drop-shadow(0 0 8px rgba(124,58,237,.4));margin-bottom:2px}
+.home-companion-name{font-family:‘Orbitron’,monospace;font-size:11px;color:#a855f7;font-weight:700}
+.home-companion-hp-bar{width:100%;background:rgba(255,255,255,.1);border-radius:4px;height:5px;overflow:hidden;margin:4px 0}
+.home-companion-hp-fill{height:100%;border-radius:4px;transition:width .6s ease,background .4s}
+.home-companion-status{font-size:10px;color:#94a3b8;line-height:1.3;text-align:center}
+
+/* ストリーク警告 */
+.streak-warning{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#f87171;display:none;align-items:center;gap:8px}
+.streak-warning.show{display:flex}
+
+/* 進捗バー */
+.home-progress-bar-wrap{margin-bottom:14px}
+.home-progress-inner{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.home-progress-label{font-size:11px;color:#94a3b8}
+.home-progress-pct{font-family:‘Orbitron’,monospace;font-size:13px;color:#4ade80;font-weight:700}
+.home-progress-track{background:rgba(255,255,255,.07);border-radius:8px;height:10px;overflow:hidden}
+.home-progress-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .5s ease;box-shadow:0 0 6px rgba(74,222,128,.4)}
+
+/* タブ改良 */
+.tabs{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:6px 14px;font-size:11px;color:#94a3b8;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.tab.active{background:rgba(124,58,237,.35);border-color:#a855f7;color:#e2e8f0;font-weight:700}
+
+/* クエストアイテム改良（文字色を明確に） */
+.quest-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.quest-item::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;opacity:0;transition:opacity .3s}
+.quest-item.cat-study::before{background:#22d3ee}
+.quest-item.cat-health::before{background:#4ade80}
+.quest-item.cat-oshi::before{background:#a855f7}
+.quest-item.cat-custom::before{background:#ffd700}
+.quest-item:hover::before{opacity:1}
+.quest-item.done{opacity:.4}
+.quest-item.done::before{opacity:1;background:#4ade80!important}
+.quest-item.done .quest-name{text-decoration:line-through;color:#94a3b8}
+.quest-check{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;font-size:13px;color:white}
+.quest-item.done .quest-check{background:#4ade80;border-color:#4ade80;box-shadow:0 0 10px rgba(74,222,128,.4)}
+.quest-info{flex:1;min-width:0}
+.quest-name{font-size:14px;font-weight:500;color:#e2e8f0;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-cat{font-size:11px;color:#94a3b8}
+.quest-timer{font-size:9px;font-family:‘Orbitron’,monospace;padding:2px 6px;border-radius:5px;background:rgba(251,146,60,.15);color:#fb923c;border:1px solid rgba(251,146,60,.3);margin-left:5px}
+.quest-timer.urgent{background:rgba(248,113,113,.15);color:#f87171;border-color:rgba(248,113,113,.35);animation:timerPulse .8s ease-in-out infinite}
+.quest-pt{font-family:‘Orbitron’,monospace;font-size:12px;color:#ffd700;font-weight:700;white-space:nowrap}
+.quest-del{background:none;border:none;color:#f87171;font-size:14px;cursor:pointer;opacity:0;transition:opacity .2s;padding:4px;flex-shrink:0}
+.quest-item:hover .quest-del{opacity:.5}
+.quest-del:hover{opacity:1!important}
+.add-btn{width:100%;background:rgba(124,58,237,.12);border:1px dashed rgba(124,58,237,.3);border-radius:14px;padding:13px;color:#a855f7;font-size:13px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;text-align:center;transition:all .2s;margin-top:10px}
+.add-btn:hover{background:rgba(124,58,237,.25);border-color:#a855f7}
+
+.boss-card{background:linear-gradient(135deg,rgba(30,5,5,.95),rgba(15,5,25,.95));border:1px solid rgba(248,113,113,.35);border-radius:18px;padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+.boss-card::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(248,113,113,.08),transparent 60%);pointer-events:none}
+.boss-card.boss-active{border-color:rgba(248,113,113,.6);animation:bossGlow 2s ease-in-out infinite}
+.boss-card.boss-dead{border-color:rgba(74,222,128,.4);background:linear-gradient(135deg,rgba(5,30,10,.95),rgba(5,20,15,.95))}
+@keyframes bossGlow{0%,100%{box-shadow:0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 25px rgba(248,113,113,.25)}}
+.boss-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.boss-sprite{font-size:44px;line-height:1;flex-shrink:0;transition:all .3s}
+.boss-sprite.shake{animation:bossShake .3s ease}
+@keyframes bossShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+.boss-sprite.dead{filter:grayscale(1);opacity:.5;font-size:30px}
+.boss-info{flex:1}
+.boss-name{font-family:‘Orbitron’,monospace;font-size:13px;color:var(–red);margin-bottom:2px}
+.boss-name.dead{color:var(–green)}
+.boss-desc{font-size:11px;color:var(–text2);margin-bottom:6px}
+.boss-hp-wrap{background:rgba(255,255,255,.08);border-radius:6px;height:12px;overflow:hidden;position:relative}
+.boss-hp-fill{height:100%;border-radius:6px;transition:width .6s ease;position:relative}
+.boss-hp-fill::after{content:’’;position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shimmer 1.5s infinite}
+.boss-hp-label{display:flex;justify-content:space-between;margin-top:4px}
+.boss-hp-text{font-family:‘Orbitron’,monospace;font-size:10px;color:var(–red)}
+.boss-hp-text.dead{color:var(–green)}
+.boss-reward{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.25);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:12px;display:flex;align-items:center;gap:8px}
+.boss-weekly{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(168,85,247,.08));border:1px solid rgba(124,58,237,.3);border-radius:12px;padding:10px 13px;margin-top:10px}
+.boss-weekly-title{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–purple2);margin-bottom:6px}
+.boss-weekly-bar-wrap{background:rgba(255,255,255,.06);border-radius:5px;height:8px;overflow:hidden;margin-bottom:4px}
+.boss-weekly-bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(–purple),var(–purple2));transition:width .5s ease}
+.boss-weekly-text{font-size:10px;color:var(–text2);display:flex;justify-content:space-between}
+
+/* STREAK CARD */
+.streak-card{background:var(–panel);border:1px solid var(–border);border-radius:16px;padding:12px 15px;margin-bottom:12px;backdrop-filter:blur(5px)}
+.streak-main{display:flex;align-items:center;gap:12px}
+.streak-fire{font-size:36px;flex-shrink:0;transition:all .3s;filter:drop-shadow(0 0 6px rgba(251,146,60,.6))}
+.streak-fire.burning{animation:fireFlicker .5s ease-in-out infinite alternate}
+.streak-fire.danger{animation:fireFlicker .3s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(248,113,113,.8))}
+.streak-fire.dead{filter:grayscale(1) opacity(.4);font-size:26px}
+@keyframes fireFlicker{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.08) rotate(2deg)}}
+.streak-count{font-family:‘Orbitron’,monospace;font-size:28px;font-weight:900;color:var(–orange)}
+.streak-count.danger{color:var(–red)}
+.streak-count.dead{color:var(–text2)}
+.streak-info{flex:1}
+.streak-label{font-size:12px;font-weight:700;margin-bottom:2px}
+.streak-sub{font-size:10px;color:var(–text2)}
+.streak-warning{background:linear-gradient(135deg,rgba(248,113,113,.12),rgba(239,68,68,.06));border:1px solid rgba(248,113,113,.3);border-radius:9px;padding:9px 11px;margin-top:9px;font-size:11px;color:var(–red);display:none;align-items:center;gap:7px}
+.streak-warning.show{display:flex}
+
+/* COMPANION */
+.companion-card{background:linear-gradient(135deg,rgba(15,15,42,.9),rgba(10,10,26,.95));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:13px 15px;margin-bottom:12px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;transition:border-color .3s}
+.companion-card.healthy{border-color:rgba(74,222,128,.25)}
+.companion-card.warning{border-color:rgba(251,146,60,.4);animation:warnPulse 2s ease-in-out infinite}
+.companion-card.danger{border-color:rgba(248,113,113,.5);animation:dangerPulse 1.5s ease-in-out infinite}
+@keyframes warnPulse{0%,100%{box-shadow:0 0 0 rgba(251,146,60,0)}50%{box-shadow:0 0 18px rgba(251,146,60,.25)}}
+@keyframes dangerPulse{0%,100%{box-shadow:0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 22px rgba(248,113,113,.35)}}
+.companion-sprite{width:64px;height:64px;font-size:50px;display:flex;align-items:center;justify-content:center;flex-shrink:0;filter:drop-shadow(0 0 10px rgba(124,58,237,.4));transition:all .5s}
+.companion-sprite.happy{animation:bounce .6s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.companion-info{flex:1;min-width:0}
+.companion-name{font-family:‘Orbitron’,monospace;font-size:12px;color:var(–purple2);margin-bottom:3px}
+.companion-status{font-size:11px;margin-bottom:7px;line-height:1.4}
+.companion-hp-bar{background:rgba(255,255,255,.08);border-radius:4px;height:5px;overflow:hidden;margin-bottom:6px}
+.companion-hp-fill{height:100%;border-radius:4px;transition:width .8s ease,background .5s}
+.mood-dots{display:flex;gap:3px}
+.mood-dot{width:7px;height:7px;border-radius:50%;transition:all .3s}
+
+/* STATS ROW */
+.stats-row{display:flex;gap:7px;margin-bottom:12px}
+.stat-badge{flex:1;background:var(–panel);border:1px solid var(–border);border-radius:13px;padding:9px;text-align:center}
+.stat-icon{font-size:16px;margin-bottom:2px}
+.stat-num{font-family:‘Orbitron’,monospace;font-size:14px;font-weight:700;color:var(–gold);line-height:1}
+.stat-desc{font-size:9px;color:var(–text2);margin-top:1px}
+
+/* PROGRESS */
+.progress-row{display:flex;align-items:center;gap:9px}
+.progress-bar-wrap{flex:1;background:rgba(255,255,255,.08);border-radius:7px;height:12px;overflow:hidden}
+.progress-bar{height:100%;border-radius:7px;background:linear-gradient(90deg,var(–green),#86efac);transition:width .5s ease;box-shadow:0 0 6px rgba(74,222,128,.5)}
+.progress-text{font-family:‘Orbitron’,monospace;font-size:12px;color:var(–green);min-width:40px;text-align:right}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:11px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:var(–panel);border:1px solid var(–border);border-radius:18px;padding:6px 13px;font-size:11px;font-family:‘Noto Sans JP’,sans-serif;color:var(–text2);cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.tab.active{background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(168,85,247,.3));border-color:var(–purple2);color:white;box-shadow:0 0 12px rgba(124,58,237,.3)}
+
+/* QUESTS */
+.quests{display:flex;flex-direction:column;gap:8px}
+.quest-item{background:var(–panel);border:1px solid var(–border);border-radius:13px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.quest-item::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;opacity:0;transition:opacity .3s}
+.quest-item.cat-study::before{background:var(–cyan)}
+.quest-item.cat-health::before{background:var(–green)}
+.quest-item.cat-oshi::before{background:var(–purple2)}
+.quest-item.cat-custom::before{background:var(–gold)}
+.quest-item:hover{transform:translateX(2px)}
+.quest-item:hover::before{opacity:1}
+.quest-item.done{opacity:.45;border-color:rgba(74,222,128,.2)}
+.quest-item.done::before{opacity:1;background:var(–green)!important}
+.quest-item.done .quest-name{text-decoration:line-through}
+.quest-item.urgent{border-color:rgba(248,113,113,.4)!important;animation:urgentBlink 2s ease-in-out infinite}
+@keyframes urgentBlink{0%,100%{box-shadow:0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 10px rgba(248,113,113,.3)}}
+.quest-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;font-size:12px}
+.quest-item.done .quest-check{background:var(–green);border-color:var(–green);box-shadow:0 0 10px rgba(74,222,128,.5)}
+.quest-info{flex:1;min-width:0}
+.quest-name{font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quest-cat{font-size:10px;color:var(–text2)}
+.quest-timer{font-size:9px;font-family:‘Orbitron’,monospace;padding:1px 5px;border-radius:5px;background:rgba(251,146,60,.12);color:var(–orange);border:1px solid rgba(251,146,60,.25)}
+.quest-timer.urgent{background:rgba(248,113,113,.12);color:var(–red);border-color:rgba(248,113,113,.25);animation:timerPulse .8s ease-in-out infinite}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.quest-pt{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–gold);white-space:nowrap}
+.quest-pt::before{content:’+’}
+.quest-del{background:none;border:none;color:var(–red);font-size:13px;cursor:pointer;opacity:0;transition:opacity .2s;padding:3px;flex-shrink:0}
+.quest-item:hover .quest-del{opacity:.5}
+.quest-del:hover{opacity:1!important}
+.add-btn{width:100%;background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(168,85,247,.08));border:1px dashed rgba(124,58,237,.35);border-radius:13px;padding:11px;color:var(–purple2);font-size:12px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;text-align:center;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px}
+.add-btn:hover{background:linear-gradient(135deg,rgba(124,58,237,.32),rgba(168,85,247,.18));border-color:var(–purple2);box-shadow:0 0 18px rgba(124,58,237,.25)}
+
+/* ===== FUTURE LOG ===== */
+.future-card{background:linear-gradient(135deg,rgba(5,20,35,.95),rgba(10,10,26,.95));border:1px solid rgba(34,211,238,.25);border-radius:18px;padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+.future-card::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(34,211,238,.06),transparent 60%);pointer-events:none}
+.future-title{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–cyan);letter-spacing:2px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.future-scenarios{display:flex;flex-direction:column;gap:8px}
+.future-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.06)}
+.future-row.best{border-color:rgba(74,222,128,.2);background:rgba(74,222,128,.04)}
+.future-row.mid{border-color:rgba(255,215,0,.15);background:rgba(255,215,0,.03)}
+.future-row.bad{border-color:rgba(248,113,113,.15);background:rgba(248,113,113,.03)}
+.future-emoji{font-size:24px;flex-shrink:0}
+.future-info{flex:1}
+.future-label{font-size:11px;font-weight:700;margin-bottom:2px}
+.future-label.best{color:var(–green)}
+.future-label.mid{color:var(–gold)}
+.future-label.bad{color:var(–red)}
+.future-desc{font-size:10px;color:var(–text2);line-height:1.4}
+.future-days{font-family:‘Orbitron’,monospace;font-size:18px;font-weight:700;flex-shrink:0}
+.future-days.best{color:var(–green)}
+.future-days.mid{color:var(–gold)}
+.future-days.bad{color:var(–red)}
+
+/* ===== LIFE STATS ===== */
+.life-stats-grid{display:flex;flex-direction:column;gap:9px}
+.life-stat-item{background:var(–panel);border:1px solid var(–border);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.life-stat-icon{font-size:26px;flex-shrink:0}
+.life-stat-info{flex:1;min-width:0}
+.life-stat-name{font-size:12px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.life-stat-bar-wrap{background:rgba(255,255,255,.07);border-radius:5px;height:7px;overflow:hidden;margin-bottom:3px}
+.life-stat-bar{height:100%;border-radius:5px;transition:width .8s ease}
+.life-stat-nums{display:flex;justify-content:space-between;align-items:center}
+.life-stat-total{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–gold)}
+.life-stat-streak{font-size:10px;color:var(–text2)}
+.life-stat-right{text-align:right;flex-shrink:0}
+.life-stat-days{font-family:‘Orbitron’,monospace;font-size:20px;font-weight:700;color:var(–purple2);line-height:1}
+.life-stat-days-label{font-size:9px;color:var(–text2)}
+.add-life-btn{width:100%;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12);border-radius:12px;padding:11px;color:var(–text2);font-size:12px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;text-align:center;transition:all .2s;margin-top:8px}
+.add-life-btn:hover{border-color:var(–purple2);color:var(–purple2)}
+
+/* GRAPH */
+.graph-title{font-size:11px;color:var(–text2);margin-bottom:9px;letter-spacing:1px;text-transform:uppercase}
+.week-bars{display:flex;gap:5px;align-items:flex-end;height:100px;padding:4px 0}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.week-bar-bg{flex:1;width:100%;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;display:flex;align-items:flex-end}
+.week-bar-fill{width:100%;background:linear-gradient(0deg,var(–purple),var(–purple2));border-radius:4px;transition:height .8s cubic-bezier(.34,1.56,.64,1)}
+.week-bar-fill.today{background:linear-gradient(0deg,var(–gold2),var(–gold))}
+.week-day{font-size:9px;color:var(–text2)}
+.week-pt{font-family:‘Orbitron’,monospace;font-size:8px;color:var(–gold)}
+.cat-stats{display:flex;flex-direction:column;gap:8px}
+.cat-stat-row{display:flex;align-items:center;gap:9px}
+.cat-stat-label{font-size:11px;min-width:80px;display:flex;align-items:center;gap:5px}
+.cat-stat-bar-wrap{flex:1;background:rgba(255,255,255,.07);border-radius:4px;height:8px;overflow:hidden}
+.cat-stat-bar{height:100%;border-radius:4px;transition:width .8s ease}
+.cat-stat-bar.study{background:linear-gradient(90deg,#06b6d4,var(–cyan))}
+.cat-stat-bar.health{background:linear-gradient(90deg,#16a34a,var(–green))}
+.cat-stat-bar.oshi{background:linear-gradient(90deg,var(–purple),var(–purple2))}
+.cat-stat-bar.custom{background:linear-gradient(90deg,var(–gold2),var(–gold))}
+.cat-stat-count{font-family:‘Orbitron’,monospace;font-size:10px;color:var(–text2);min-width:24px;text-align:right}
+.chart-empty{text-align:center;padding:28px 18px;color:var(–text2);font-size:12px;line-height:2}
+
+/* HEATMAP */
+.heatmap-wrap{overflow-x:auto;padding-bottom:4px}
+.heatmap{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;min-width:max-content}
+.hm-cell{width:13px;height:13px;border-radius:2px;transition:all .2s;cursor:default}
+.hm-day-labels{display:grid;grid-template-rows:repeat(7,13px);gap:3px;margin-right:6px;flex-shrink:0}
+.hm-day-label{font-size:8px;color:var(–text2);display:flex;align-items:center;line-height:13px}
+
+/* BADGES */
+.badges-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.badge-card{background:var(–panel);border:1px solid var(–border);border-radius:13px;padding:13px;text-align:center;position:relative;overflow:hidden;transition:all .3s}
+.badge-card.unlocked{border-color:rgba(255,215,0,.35);background:linear-gradient(135deg,rgba(255,215,0,.07),rgba(255,170,0,.03))}
+.badge-card.locked{opacity:.32;filter:grayscale(.8)}
+.badge-emoji{font-size:30px;margin-bottom:5px;display:block}
+.badge-name{font-size:11px;font-weight:700;margin-bottom:2px}
+.badge-desc{font-size:9px;color:var(–text2);line-height:1.4}
+.badge-new{position:absolute;top:6px;right:6px;background:var(–gold);color:#1a1000;font-size:8px;font-weight:700;padding:2px 4px;border-radius:6px;font-family:‘Orbitron’,monospace}
+
+/* SETTINGS */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(–panel);border:1px solid var(–border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.setting-row:hover{border-color:rgba(255,255,255,.14)}
+.setting-label{font-size:12px;display:flex;align-items:center;gap:8px}
+.setting-label span{font-size:17px}
+.toggle{width:40px;height:21px;background:rgba(255,255,255,.1);border-radius:11px;position:relative;transition:background .3s;flex-shrink:0}
+.toggle.on{background:linear-gradient(90deg,var(–purple),var(–purple2))}
+.toggle::after{content:’’;position:absolute;top:2px;left:2px;width:17px;height:17px;background:white;border-radius:50%;transition:transform .3s}
+.toggle.on::after{transform:translateX(19px)}
+.danger-btn{width:100%;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:12px;padding:12px;color:var(–red);font-size:12px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;margin-top:6px}
+.danger-btn:hover{background:rgba(248,113,113,.16);border-color:var(–red)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(10,10,26,.94);border-top:1px solid var(–border);backdrop-filter:blur(20px);display:flex;padding:7px 10px 11px;gap:2px;z-index:100}
+.nav-btn{flex:1;background:none;border:none;color:var(–text2);font-size:9px;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s;position:relative}
+.nav-btn:hover{color:var(–text);background:var(–panel)}
+.nav-btn.active{color:var(–purple2);background:rgba(124,58,237,.13)}
+.nav-icon{font-size:18px}
+.nav-dot{position:absolute;top:3px;right:8px;width:6px;height:6px;background:var(–red);border-radius:50%;display:none}
+.nav-dot.show{display:block}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-card{background:#0c0c22;border:1px solid rgba(124,58,237,.35);border-radius:20px 20px 0 0;padding:20px 17px 32px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.show .modal-card{transform:translateY(0)}
+.modal-title{font-family:‘Orbitron’,monospace;font-size:14px;color:var(–purple2);margin-bottom:16px;text-align:center}
+.modal-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(–border);border-radius:10px;padding:10px 13px;color:var(–text);font-size:13px;font-family:‘Noto Sans JP’,sans-serif;margin-bottom:9px;outline:none;transition:border-color .2s}
+.modal-input:focus{border-color:var(–purple2)}
+.modal-row{display:flex;gap:7px;margin-bottom:9px}
+.modal-select{flex:1;background:rgba(255,255,255,.05);border:1px solid var(–border);border-radius:10px;padding:10px 13px;color:var(–text);font-size:12px;font-family:‘Noto Sans JP’,sans-serif;outline:none;appearance:none;cursor:pointer}
+.modal-select option{background:#0c0c22}
+.modal-submit{width:100%;background:linear-gradient(135deg,var(–purple),var(–purple2));border:none;border-radius:10px;padding:12px;color:white;font-size:13px;font-family:‘Orbitron’,monospace;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 0 18px rgba(124,58,237,.35)}
+.modal-submit:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(124,58,237,.55)}
+.deadline-toggle{display:flex;align-items:center;gap:9px;margin-bottom:9px;cursor:pointer;font-size:12px;color:var(–text2)}
+.deadline-toggle input{width:15px;height:15px;accent-color:var(–purple2)}
+.deadline-fields{display:none}
+.deadline-fields.show{display:flex;gap:7px;margin-bottom:9px}
+
+/* LEVELUP */
+.levelup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:400;opacity:0;pointer-events:none;transition:opacity .3s}
+.levelup-overlay.show{opacity:1;pointer-events:all}
+.levelup-card{background:linear-gradient(135deg,#1a0a3a,#0f0f2a);border:2px solid var(–gold);border-radius:20px;padding:34px 44px;text-align:center;position:relative;overflow:hidden;transform:scale(.5);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.levelup-overlay.show .levelup-card{transform:scale(1)}
+.levelup-rays{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,215,0,.05) 10deg,transparent 20deg);animation:raysSpin 4s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+.levelup-title{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–text2);letter-spacing:4px;margin-bottom:6px}
+.levelup-text{font-family:‘Orbitron’,monospace;font-size:36px;font-weight:900;background:linear-gradient(90deg,var(–gold),var(–gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.levelup-close{background:var(–gold);color:#1a1000;border:none;border-radius:16px;padding:8px 24px;font-family:‘Orbitron’,monospace;font-weight:700;font-size:11px;cursor:pointer;margin-top:6px}
+
+/* BOSS DEAD OVERLAY */
+.boss-victory{position:fixed;inset:0;z-index:350;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.boss-victory.show{opacity:1;pointer-events:all}
+.boss-victory-card{background:linear-gradient(135deg,#0a2a0a,#051505);border:2px solid var(–green);border-radius:20px;padding:30px 40px;text-align:center;transform:scale(.5);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.boss-victory.show .boss-victory-card{transform:scale(1)}
+.victory-title{font-family:‘Orbitron’,monospace;font-size:18px;color:var(–green);margin-bottom:10px}
+.victory-reward{font-size:14px;color:var(–gold);margin-bottom:14px}
+.victory-close{background:var(–green);color:#052e16;border:none;border-radius:14px;padding:8px 22px;font-family:‘Orbitron’,monospace;font-weight:700;font-size:11px;cursor:pointer}
+
+/* BADGE POPUP */
+.badge-popup{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-110px);background:linear-gradient(135deg,rgba(255,215,0,.14),rgba(255,170,0,.08));border:1px solid rgba(255,215,0,.45);border-radius:16px;padding:12px 20px;z-index:300;text-align:center;backdrop-filter:blur(12px);transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.badge-popup.show{transform:translateX(-50%) translateY(0)}
+.badge-popup-emoji{font-size:24px}
+.badge-popup-text{font-size:11px;color:var(–gold);font-weight:700;margin-top:2px}
+
+/* TOAST */
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(18px);font-weight:700;font-size:12px;padding:10px 20px;border-radius:26px;opacity:0;transition:all .3s;z-index:200;white-space:nowrap;pointer-events:none}
+.toast.green{background:linear-gradient(135deg,rgba(74,222,128,.92),rgba(34,197,94,.92));color:#052e16}
+.toast.red{background:linear-gradient(135deg,rgba(248,113,113,.92),rgba(239,68,68,.92));color:white}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PARTICLES */
+.particle{position:fixed;pointer-events:none;z-index:300;font-size:16px;animation:particleFly 1.2s ease-out forwards}
+@keyframes particleFly{0%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}100%{opacity:0;transform:translateY(-85px) scale(.3) rotate(180deg)}}
+
+/* NOTIFY BANNER */
+.notify-banner{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(6,182,212,.04));border:1px solid rgba(34,211,238,.25);border-radius:12px;padding:10px 13px;margin-bottom:11px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+.notify-banner-text{flex:1;font-size:11px}
+.notify-banner-text strong{color:var(–cyan);display:block;margin-bottom:1px}
+.notify-banner-text span{color:var(–text2);font-size:10px}
+.notify-banner-btn{background:linear-gradient(135deg,var(–cyan),#06b6d4);color:#001a1f;border:none;border-radius:8px;padding:6px 11px;font-size:10px;font-weight:700;font-family:‘Noto Sans JP’,sans-serif;cursor:pointer;white-space:nowrap}
+
+/* FEED BTN */
+.feed-btn{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.25);border-radius:8px;padding:5px 10px;font-size:10px;color:var(–purple2);cursor:pointer;font-family:‘Noto Sans JP’,sans-serif;transition:all .2s;white-space:nowrap}
+.feed-btn:hover{background:rgba(168,85,247,.28);border-color:var(–purple2)}
+
+/* LOG MODAL */
+.log-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:250;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.log-modal-bg.show{opacity:1;pointer-events:all}
+.log-modal{background:#0c0c22;border:1px solid rgba(124,58,237,.35);border-radius:18px;padding:22px 18px;width:90%;max-width:420px;transform:scale(.9);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.log-modal-bg.show .log-modal{transform:scale(1)}
+
+/* ===== LOCK MODE ===== */
+.lock-overlay{position:fixed;inset:0;z-index:500;background:rgba(5,0,15,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;pointer-events:none;transition:opacity .4s;padding:24px}
+.lock-overlay.show{opacity:1;pointer-events:all}
+.lock-icon{font-size:72px;margin-bottom:8px;animation:lockPulse 2s ease-in-out infinite}
+@keyframes lockPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(248,113,113,.4))}50%{transform:scale(1.05);filter:drop-shadow(0 0 24px rgba(248,113,113,.8))}}
+.lock-title{font-family:‘Orbitron’,monospace;font-size:22px;font-weight:900;color:var(–red);margin-bottom:6px;text-align:center}
+.lock-sub{font-size:13px;color:var(–text2);margin-bottom:28px;text-align:center;line-height:1.6}
+.lock-quests{width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px;margin-bottom:24px;max-height:40vh;overflow-y:auto}
+.lock-quest-item{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+.lock-quest-item:hover{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5)}
+.lock-quest-item.done{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3);opacity:.6}
+.lock-quest-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(248,113,113,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all .3s}
+.lock-quest-item.done .lock-quest-check{background:var(–green);border-color:var(–green)}
+.lock-quest-name{flex:1;font-size:13px;font-weight:500}
+.lock-quest-pt{font-family:‘Orbitron’,monospace;font-size:11px;color:var(–red)}
+.lock-quest-item.done .lock-quest-pt{color:var(–green)}
+.lock-progress-wrap{width:100%;max-width:400px;margin-bottom:12px}
+.lock-progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(–text2);margin-bottom:6px}
+.lock-progress-bar-bg{background:rgba(255,255,255,.07);border-radius:8px;height:16px;overflow:hidden;position:relative}
+.lock-progress-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,var(–red),var(–orange));transition:width .5s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 10px rgba(248,113,113,.4)}
+.lock-progress-bar.full{background:linear-gradient(90deg,var(–green),#86efac);box-shadow:0 0 10px rgba(74,222,128,.5)}
+.lock-unlock-msg{font-size:12px;color:var(–text2);text-align:center;margin-top:4px}
+
+/* ROLLOVER BADGE */
+.rollover-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.35);border-radius:8px;padding:2px 8px;font-size:10px;color:var(–orange);margin-left:6px;animation:rolloverPop .4s ease}
+@keyframes rolloverPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+/* ROLLOVER BANNER */
+.rollover-banner{background:linear-gradient(135deg,rgba(251,146,60,.12),rgba(239,68,68,.07));border:1px solid rgba(251,146,60,.35);border-radius:14px;padding:12px 15px;margin-bottom:12px;display:none}
+.rollover-banner.show{display:block}
+.rollover-banner-title{font-family:‘Orbitron’,monospace;font-size:12px;color:var(–orange);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.rollover-list{display:flex;flex-direction:column;gap:5px}
+.rollover-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(–text2)}
+.rollover-item-dot{width:6px;height:6px;border-radius:50%;background:var(–orange);flex-shrink:0}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="header-top">
+    <div class="logo">HABIQUEST</div>
+    <div class="level-badge" id="levelBadge">⚔️ LV.1</div>
+  </div>
+  <div class="points-row">
+    <span class="points-label">⭐ XP</span>
+    <span class="points-value" id="pointsVal">0</span>
+    <span class="points-next" id="nextLevel">次のレベルまで: 100pt</span>
+  </div>
+  <div class="xp-bar-wrap"><div class="xp-bar" id="xpBar" style="width:0%"></div></div>
+</header>
+
+<!-- ===== HOME ===== -->
+
+<div class="page active" id="pageHome">
+
+  <!-- ROLLOVER BANNER (inserted by JS) -->
+
+  <!-- ① STREAK + COMPANION を横並びで1行に -->
+
+  <div class="home-top-row">
+
+```
+<!-- STREAK -->
+<div class="home-streak-card" id="homeStreakCard">
+  <div class="home-streak-fire" id="streakFire">🔥</div>
+  <div class="home-streak-count" id="streakCount">0</div>
+  <div class="home-streak-label" id="streakLabel">連続日数</div>
+  <div class="home-streak-sub" id="streakSub">今日スタート！</div>
+</div>
+
+<!-- COMPANION -->
+<div class="home-companion-card" id="companionCard">
+  <div class="home-companion-sprite" id="companionSprite">🥚</div>
+  <div class="home-companion-name" id="companionName">タマゴ</div>
+  <div class="home-companion-hp-bar"><div class="home-companion-hp-fill" id="companionHpFill" style="width:100%"></div></div>
+  <div class="home-companion-status" id="companionStatus">育てよう！</div>
+  <button class="feed-btn" id="feedBtn" onclick="feedCompanion()" style="display:none;margin-top:6px">🍎 えさ</button>
+</div>
+```
+
+  </div>
+
+  <!-- ストリーク警告（危険時だけ表示） -->
+
+  <div class="streak-warning" id="streakWarning">
+    <span>⚠️</span>
+    <span id="streakWarnText">今日クエストをしないとストリークが消える！</span>
+  </div>
+
+  <!-- ② 進捗バー -->
+
+  <div class="home-progress-bar-wrap">
+    <div class="home-progress-inner">
+      <span class="home-progress-label">今日の進捗</span>
+      <span class="home-progress-pct" id="todayText">0%</span>
+    </div>
+    <div class="home-progress-track"><div class="home-progress-fill" id="todayBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- ③ クエストリスト -->
+
+  <div class="tabs">
+    <div class="tab active" onclick="filterTab(this,'all')">すべて</div>
+    <div class="tab" onclick="filterTab(this,'study')">📚 勉強</div>
+    <div class="tab" onclick="filterTab(this,'health')">🏃 運動</div>
+    <div class="tab" onclick="filterTab(this,'oshi')">🎵 推し活</div>
+    <div class="tab" onclick="filterTab(this,'custom')">⭐ カスタム</div>
+  </div>
+
+  <div class="quests" id="questList"></div>
+  <button class="add-btn" onclick="openModal()">＋ クエストを追加</button>
+
+  <!-- 非表示だけど他のJSが参照するダミー要素 -->
+
+<span id="companionHpNum" style="display:none">100</span>
+<span id="totalDone" style="display:none">0</span>
+<span id="totalPt" style="display:none">0</span>
+
+  <!-- BOSS / FUTURE LOG は統計タブへ移動（折りたたみ） -->
+
+  <div id="bossCard" style="display:none">
+    <div id="bossSprite"></div><div id="bossName"></div><div id="bossDesc"></div>
+    <div><div id="bossHpFill"></div></div>
+    <div><span id="bossHpText"></span><span id="bossDmgText"></span></div>
+    <div><span id="bossRewardText"></span></div>
+    <div id="weeklyBossBar"></div><span id="weeklyBossLabel"></span><span id="weeklyBossCount"></span>
+  </div>
+  <div id="futureScenarios" style="display:none"></div>
+  <div id="moodDots" style="display:none"></div>
+</div>
+
+<!-- ===== STATS PAGE ===== -->
+
+<div class="page" id="pageStats">
+  <div class="page-title">📊 人生統計</div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="graph-title">📅 今週のXP</div>
+    <div class="week-bars" id="weekBars"></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="graph-title">🗓️ 習慣ヒートマップ（過去90日）</div>
+    <div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:4px">
+      <div class="hm-day-labels" id="hmDayLabels"></div>
+      <div class="heatmap-wrap"><div class="heatmap" id="heatmap"></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px;justify-content:flex-end">
+      <span style="font-size:9px;color:var(--text2)">少ない</span>
+      <div style="display:flex;gap:2px">
+        <div style="width:11px;height:11px;border-radius:2px;background:rgba(124,58,237,.1)"></div>
+        <div style="width:11px;height:11px;border-radius:2px;background:rgba(124,58,237,.3)"></div>
+        <div style="width:11px;height:11px;border-radius:2px;background:rgba(124,58,237,.55)"></div>
+        <div style="width:11px;height:11px;border-radius:2px;background:rgba(124,58,237,.8)"></div>
+        <div style="width:11px;height:11px;border-radius:2px;background:var(--purple2)"></div>
+      </div>
+      <span style="font-size:9px;color:var(--text2)">多い</span>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="graph-title">🗂️ カテゴリ別達成数</div>
+    <div class="cat-stats" id="catStats"></div>
+  </div>
+  <div class="card">
+    <div class="graph-title">🌟 人生累計統計</div>
+    <div class="life-stats-grid" id="lifeStatsGrid"></div>
+    <button class="add-life-btn" onclick="openLifeStatModal()">＋ 新しい統計カテゴリを追加</button>
+  </div>
+</div>
+
+<!-- ===== BADGES PAGE ===== -->
+
+<div class="page" id="pageBadges">
+  <div class="page-title">🏅 実績バッジ</div>
+  <div class="badges-grid" id="badgesGrid"></div>
+</div>
+
+<!-- ===== SETTINGS PAGE ===== -->
+
+<div class="page" id="pageSettings">
+  <div class="page-title">⚙️ 設定</div>
+
+  <!-- API KEY -->
+
+  <div class="api-key-card" id="apiKeyCard">
+    <div class="api-key-header">
+      <span style="font-size:20px">🔑</span>
+      <div>
+        <div class="api-key-title">Anthropic APIキー</div>
+        <div class="api-key-sub" id="apiKeySub">未設定 — AIアドバイスが使えません</div>
+      </div>
+      <div class="api-key-status" id="apiKeyStatus">❌</div>
+    </div>
+    <div class="api-key-input-row" id="apiKeyInputRow">
+      <input class="api-key-input" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." autocomplete="off">
+      <button class="api-key-save-btn" onclick="saveApiKey()">保存</button>
+    </div>
+    <div class="api-key-hint">
+      👉 <a href="https://console.anthropic.com" target="_blank" style="color:#22d3ee">console.anthropic.com</a> で無料取得できるよ
+    </div>
+    <div id="apiKeyClearRow" style="display:none;margin-top:8px">
+      <button class="api-key-clear-btn" onclick="clearApiKey()">🗑️ キーを削除</button>
+    </div>
+  </div>
+
+  <div class="setting-row" onclick="requestNotify()">
+    <div class="setting-label"><span>🔔</span>毎日リマインド通知</div>
+    <div class="toggle" id="toggleNotify"></div>
+  </div>
+  <div class="setting-row" onclick="toggleLockSetting()">
+    <div class="setting-label"><span>🔒</span>LOCKモード（未達成でロック）</div>
+    <div class="toggle" id="toggleLock"></div>
+  </div>
+  <div class="setting-row" onclick="toggleRolloverSetting()">
+    <div class="setting-label"><span>📋</span>翌日ミッション引き継ぎ</div>
+    <div class="toggle" id="toggleRollover"></div>
+  </div>
+  <div class="setting-row" onclick="toggleDoubleSetting()">
+    <div class="setting-label"><span>2️⃣</span>2日連続未達成で2倍ペナルティ</div>
+    <div class="toggle" id="toggleDouble"></div>
+  </div>
+  <div class="setting-row" style="cursor:default">
+    <div class="setting-label"><span>📱</span>PWA対応済み</div>
+    <div style="font-size:11px;color:var(--green)">✓ オフライン対応</div>
+  </div>
+  <div style="margin-top:16px">
+    <div class="section-label">⚠️ データ管理</div>
+    <button class="danger-btn" onclick="confirmReset()">🗑️ すべてのデータをリセット</button>
+  </div>
+</div>
+</div><!-- /app -->
+
+<!-- ===== GACHA PAGE ===== -->
+
+<div class="page" id="pageGacha">
+  <div class="page-title">🎰 ガチャ</div>
+
+  <!-- 所持ポイント -->
+
+  <div class="gacha-pt-bar">
+    <span class="gacha-pt-label">💰 所持ポイント</span>
+    <span class="gacha-pt-val" id="gachaPtVal">0 pt</span>
+  </div>
+
+  <!-- ガチャマシン -->
+
+  <div class="gacha-machine" id="gachaMachine">
+    <div class="gacha-ball" id="gachaBall">🎱</div>
+    <div class="gacha-machine-label">タップして回す！</div>
+    <div class="gacha-cost-row">
+      <button class="gacha-btn-single" onclick="doGacha(1)">1回引く<br><span>50 pt</span></button>
+      <button class="gacha-btn-ten" onclick="doGacha(10)">10連！<br><span>450 pt ✨</span></button>
+    </div>
+  </div>
+
+  <!-- レア度説明 -->
+
+  <div class="gacha-rates-card">
+    <div class="gacha-rates-title">排出率</div>
+    <div class="gacha-rates-row"><span class="rarity-n">N</span><span>コモン</span><span class="gacha-rates-pct">60%</span></div>
+    <div class="gacha-rates-row"><span class="rarity-r">R</span><span>レア</span><span class="gacha-rates-pct">28%</span></div>
+    <div class="gacha-rates-row"><span class="rarity-sr">SR</span><span>スーパーレア</span><span class="gacha-rates-pct">10%</span></div>
+    <div class="gacha-rates-row"><span class="rarity-ssr">SSR</span><span>超レア！</span><span class="gacha-rates-pct">2%</span></div>
+  </div>
+
+  <!-- 所持アイテム -->
+
+  <div class="gacha-inventory-title">🎒 持ちもの（<span id="inventoryCount">0</span>種類）</div>
+  <div class="gacha-inventory" id="gachaInventory">
+    <div style="text-align:center;color:#64748b;font-size:12px;padding:20px">まだアイテムがないよ！ガチャを引こう</div>
+  </div>
+</div>
+
+<!-- ===== AI ADVICE PAGE ===== -->
+
+<div class="page" id="pageAI">
+  <div class="page-title">🤖 AIアドバイス</div>
+
+  <!-- 今週のサマリー自動表示 -->
+
+  <div class="ai-summary-card" id="aiSummaryCard">
+    <div class="ai-summary-header">
+      <span class="ai-avatar">🤖</span>
+      <div>
+        <div class="ai-summary-title">今週の振り返り</div>
+        <div class="ai-summary-sub" id="aiSummarySub">分析中…</div>
+      </div>
+    </div>
+    <div class="ai-summary-body" id="aiSummaryBody">
+      <div class="ai-loading" id="aiLoading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- チャット形式でAIに質問 -->
+
+  <div class="ai-chat-title">💬 AIに相談する</div>
+  <div class="ai-chat-box" id="aiChatBox"></div>
+  <div class="ai-quick-btns" id="aiQuickBtns">
+    <button class="ai-quick-btn" onclick="aiAsk('苦手な習慣を教えて')">😓 苦手な習慣は？</button>
+    <button class="ai-quick-btn" onclick="aiAsk('今週のアドバイスをして')">💡 今週のアドバイス</button>
+    <button class="ai-quick-btn" onclick="aiAsk('このペースで続けるとどうなる？')">🔮 このペースだと？</button>
+    <button class="ai-quick-btn" onclick="aiAsk('モチベを上げる言葉をください')">🔥 やる気出して！</button>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="AIに聞いてみよう…" onkeydown="if(event.key==='Enter')aiSend()">
+    <button class="ai-send-btn" onclick="aiSend()">送信</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="goPage('Home',this)"><span class="nav-icon">🏠</span>ホーム</button>
+  <button class="nav-btn" onclick="goPage('Stats',this)"><span class="nav-icon">📊</span>統計</button>
+  <button class="nav-btn" onclick="goPage('Gacha',this)"><span class="nav-icon">🎰</span>ガチャ</button>
+  <button class="nav-btn" onclick="goPage('AI',this)"><span class="nav-icon">🤖</span>AI</button>
+  <button class="nav-btn" style="position:relative" onclick="goPage('Settings',this)">
+    <span class="nav-icon">⚙️</span>設定
+    <div class="nav-dot" id="badgeDot"></div>
+  </button>
+</nav>
+
+<!-- ===== LOCK MODE OVERLAY ===== -->
+
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-title">LOCK MODE</div>
+  <div class="lock-sub" id="lockSub">未達成のクエストがあるよ！<br>全部終わらせるまでここから出られない！</div>
+  <div class="lock-progress-wrap">
+    <div class="lock-progress-label">
+      <span id="lockProgressLabel">0% 達成</span>
+      <span id="lockProgressCount">0/0</span>
+    </div>
+    <div class="lock-progress-bar-bg">
+      <div class="lock-progress-bar" id="lockProgressBar" style="width:0%"></div>
+    </div>
+    <div class="lock-unlock-msg" id="lockUnlockMsg">全部達成するとロックが解除される！</div>
+  </div>
+  <div class="lock-quests" id="lockQuestList"></div>
+</div>
+
+<!-- ===== ROLLOVER BANNER ===== -->
+
+<div class="rollover-banner" id="rolloverBanner">
+  <div class="rollover-banner-title">📋 昨日の未達成タスクが追加された！</div>
+  <div class="rollover-list" id="rolloverList"></div>
+</div>
+
+<!-- ADD QUEST MODAL -->
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal-card">
+    <div class="modal-title">✨ NEW QUEST</div>
+    <input class="modal-input" id="questNameInput" placeholder="クエスト名（例：英単語10個）" maxlength="30">
+    <div class="modal-row">
+      <select class="modal-select" id="questCatInput">
+        <option value="study">📚 勉強・宿題</option>
+        <option value="health">🏃 運動・健康</option>
+        <option value="oshi">🎵 推し活・趣味</option>
+        <option value="custom">⭐ カスタム</option>
+      </select>
+      <select class="modal-select" id="questPtInput">
+        <option value="10">+10 pt</option>
+        <option value="20" selected>+20 pt</option>
+        <option value="30">+30 pt</option>
+        <option value="50">+50 pt 🔥</option>
+      </select>
+    </div>
+    <label class="deadline-toggle">
+      <input type="checkbox" id="deadlineCheck" onchange="toggleDeadlineFields()">
+      ⏰ 締め切り時間を設定する
+    </label>
+    <div class="deadline-fields" id="deadlineFields">
+      <select class="modal-select" id="deadlineHour">
+        <option value="8">8時まで</option><option value="12">12時まで</option>
+        <option value="15">15時まで</option><option value="18">18時まで</option>
+        <option value="21">21時まで</option><option value="23" selected>23時まで</option>
+      </select>
+      <select class="modal-select" id="deadlinePenalty">
+        <option value="5">失敗-5pt</option>
+        <option value="10" selected>失敗-10pt</option>
+        <option value="20">失敗-20pt</option>
+      </select>
+    </div>
+    <button class="modal-submit" onclick="addQuest()">クエストを登録！</button>
+  </div>
+</div>
+
+<!-- LIFE STAT MODAL -->
+
+<div class="log-modal-bg" id="lifeStatModalBg" onclick="closeLifeStatOutside(event)">
+  <div class="log-modal">
+    <div class="modal-title" style="margin-bottom:14px">🌟 統計カテゴリを追加</div>
+    <input class="modal-input" id="lifeStatName" placeholder="カテゴリ名（例：韓国語、ピアノ）" maxlength="20">
+    <div class="modal-row">
+      <input class="modal-input" id="lifeStatIcon" placeholder="絵文字（例: 🎹）" maxlength="2" style="flex:0 0 70px;text-align:center;font-size:20px">
+      <select class="modal-select" id="lifeStatColor" style="flex:1">
+        <option value="cyan">シアン</option>
+        <option value="green">グリーン</option>
+        <option value="purple">パープル</option>
+        <option value="gold">ゴールド</option>
+        <option value="red">レッド</option>
+      </select>
+    </div>
+    <button class="modal-submit" onclick="addLifeStat()">追加！</button>
+  </div>
+</div>
+
+<!-- LEVEL UP -->
+
+<div class="levelup-overlay" id="levelupOverlay" onclick="closeLevelUp()">
+  <div class="levelup-card">
+    <div class="levelup-rays"></div>
+    <div class="levelup-title">LEVEL UP!</div>
+    <div class="levelup-text" id="levelupText">LV.2</div>
+    <div style="font-size:36px;margin:6px 0">🎊</div>
+    <div style="color:var(--text2);font-size:11px;margin-bottom:12px">すごい！レベルアップ！</div>
+    <button class="levelup-close" onclick="closeLevelUp()">CONTINUE ▶</button>
+  </div>
+</div>
+
+<!-- BOSS VICTORY -->
+
+<div class="boss-victory" id="bossVictory" onclick="closeBossVictory()">
+  <div class="boss-victory-card">
+    <div style="font-size:50px;margin-bottom:10px" id="victoryEmoji">🏆</div>
+    <div class="victory-title" id="victoryTitle">撃破！</div>
+    <div class="victory-reward" id="victoryReward">+50 XP ボーナス！</div>
+    <button class="victory-close" onclick="closeBossVictory()">やった！</button>
+  </div>
+</div>
+
+<!-- BADGE POPUP -->
+
+<div class="badge-popup" id="badgePopup">
+  <div class="badge-popup-emoji" id="badgePopupEmoji">🏆</div>
+  <div class="badge-popup-text" id="badgePopupText">バッジゲット！</div>
+</div>
+
+<!-- GACHA RESULT -->
+
+<div class="gacha-result-overlay" id="gachaResultOverlay">
+  <div class="gacha-result-title" id="gachaResultTitle">RESULT</div>
+  <div class="gacha-result-grid" id="gachaResultGrid"></div>
+  <button class="gacha-close-btn" onclick="closeGachaResult()">受け取る！</button>
+</div>
+
+<!-- TOAST -->
+
+<div class="toast green" id="toast"></div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const LEVELS=[0,100,250,450,700,1000,1350,1750,2200,2700,3300];
+
+const COMPANIONS=[
+  {minStreak:0, minDone:0,  emoji:'🥚', name:'タマゴ',     status:'クエストをこなして育てよう！'},
+  {minStreak:1, minDone:3,  emoji:'🐣', name:'ヒナ',       status:'だんだん元気になってきた！'},
+  {minStreak:3, minDone:10, emoji:'🐥', name:'ひよこ',     status:'毎日ありがとう！もっとがんばれ！'},
+  {minStreak:7, minDone:25, emoji:'🐤', name:'チビドラゴン',status:'強くなってきたね！🔥'},
+  {minStreak:14,minDone:50, emoji:'🐲', name:'ドラゴン',   status:'最強の相棒だ！一緒に続けよう！'},
+  {minStreak:30,minDone:100,emoji:'🐉', name:'伝説の竜',   status:'伝説だ…！すごすぎる！'},
+];
+
+const BOSSES=[
+  {emoji:'👹',name:'先延ばしドラゴン', desc:'先延ばしの化身！今すぐやっつけろ！',   reward:50,  color:'#dc2626'},
+  {emoji:'😈',name:'サボり魔',         desc:'サボりの誘惑に負けるな！',             reward:40,  color:'#9333ea'},
+  {emoji:'🤡',name:'誘惑モンスター',   desc:'スマホを置いてクエストをやろう！',     reward:45,  color:'#d97706'},
+  {emoji:'🦇',name:'怠慢の魔人',       desc:'怠惰な心をぶっ飛ばせ！',               reward:60,  color:'#0891b2'},
+  {emoji:'👻',name:'三日坊主の亡霊',   desc:'続ける力で消し去れ！',                 reward:35,  color:'#6d28d9'},
+];
+
+const BADGES_DEF=[
+  {id:'first',   emoji:'🗡️',name:'はじめの一歩',  desc:'最初のクエストを達成！',      check:s=>s.totalDone>=1},
+  {id:'done10',  emoji:'⚔️',name:'10クエスト達成', desc:'合計10個達成しよう',           check:s=>s.totalDone>=10},
+  {id:'done50',  emoji:'🛡️',name:'50クエスト達成', desc:'合計50個達成！すごい！',       check:s=>s.totalDone>=50},
+  {id:'streak3', emoji:'🔥',name:'3日連続！',       desc:'3日続けてチェックしよう',      check:s=>s.streak>=3},
+  {id:'streak7', emoji:'🌟',name:'7日連続！',       desc:'1週間続けてクリア！',          check:s=>s.streak>=7},
+  {id:'streak30',emoji:'👑',name:'30日連続！',      desc:'1ヶ月継続！最強！',            check:s=>s.streak>=30},
+  {id:'lv5',     emoji:'💎',name:'レベル5到達',     desc:'レベルを5まで上げよう',        check:s=>s.level>=5},
+  {id:'pt500',   emoji:'💰',name:'500ポイント',     desc:'累計500pt獲得！',              check:s=>s.totalPt>=500},
+  {id:'boss1',   emoji:'⚔️',name:'モンスターキラー',desc:'ボスを初めて倒した！',         check:s=>(s.bossKills||0)>=1},
+  {id:'boss7',   emoji:'🏹',name:'ボスハンター',    desc:'ボスを7体倒した！',            check:s=>(s.bossKills||0)>=7},
+  {id:'weekly1', emoji:'👑',name:'週ボス討伐！',    desc:'週ボスを初めて倒した！',       check:s=>(s.weeklyBossKills||0)>=1},
+  {id:'study10', emoji:'📚',name:'勉強マスター',    desc:'勉強クエスト10回達成',         check:s=>(s.catDone?.study||0)>=10},
+  {id:'health10',emoji:'💪',name:'ヘルスマスター',  desc:'運動クエスト10回達成',         check:s=>(s.catDone?.health||0)>=10},
+  {id:'dragon',  emoji:'🐉',name:'伝説の竜使い',   desc:'相棒を伝説の竜に進化させた！', check:s=>s.streak>=30&&s.totalDone>=100},
+  {id:'future',  emoji:'🔭',name:'未来を見た者',   desc:'未来ログを10回確認した',       check:s=>(s.futureViews||0)>=1},
+];
+
+const DEFAULT_QUESTS=[
+  {id:1,name:'英単語10個覚える',  cat:'study', pt:20,done:false,deadline:null,penaltyPt:0},
+  {id:2,name:'数学プリント1枚',   cat:'study', pt:30,done:false,deadline:null,penaltyPt:0},
+  {id:3,name:'腕立て伏せ20回',   cat:'health',pt:15,done:false,deadline:null,penaltyPt:0},
+  {id:4,name:'30分ウォーキング', cat:'health',pt:20,done:false,deadline:null,penaltyPt:0},
+  {id:5,name:'推しの新曲チェック',cat:'oshi',  pt:10,done:false,deadline:null,penaltyPt:0},
+  {id:6,name:'好きなアニメ1話',  cat:'oshi',  pt:10,done:false,deadline:null,penaltyPt:0},
+];
+
+const COLOR_MAP={cyan:'#22d3ee',green:'#4ade80',purple:'#a855f7',gold:'#ffd700',red:'#f87171'};
+
+// ============================================================
+// STATE
+// ============================================================
+function loadState(){
+  try{const s=localStorage.getItem('habiquest_v4');if(s)return JSON.parse(s);}catch(e){}
+  return{
+    points:0,level:1,streak:0,totalDone:0,totalPt:0,
+    catDone:{study:0,health:0,oshi:0,custom:0},
+    allCatDay:false,unlockedBadges:[],newBadges:[],
+    lastDate:'',notifyEnabled:false,
+    weekHistory:Array(7).fill(0),
+    dayHistory:[],
+    heatmap:{},
+    currentFilter:'all',
+    quests:DEFAULT_QUESTS,
+    companionHp:100,
+    bossIndex:0,bossHp:100,bossMaxHp:100,bossKills:0,
+    weeklyBossKills:0,weeklyDone:0,weeklyTarget:21,
+    penaltyApplied:[],
+    lifeStats:[],
+    futureViews:0,
+    lockEnabled:false,
+    rolloverEnabled:false,
+    doubleEnabled:false,
+    rolloverItems:[],
+    missedDays:0,
+    gachaInventory:{},
+  };
+}
+function saveState(){try{localStorage.setItem('habiquest_v4',JSON.stringify(state));}catch(e){}}
+let state=loadState();
+
+// ============================================================
+// DAY RESET
+// ============================================================
+function checkDayReset(){
+  const today=new Date().toDateString();
+  if(state.lastDate&&state.lastDate!==today){
+    const doneAny=state.quests.some(q=>q.done);
+    const dayPt=state.quests.filter(q=>q.done).reduce((a,q)=>a+q.pt,0);
+    const doneCnt=state.quests.filter(q=>q.done).length;
+    // heatmap
+    state.heatmap=state.heatmap||{};
+    state.heatmap[state.lastDate]=doneCnt;
+    if(doneAny){
+      state.streak++;
+      state.weekHistory.shift();
+      state.weekHistory.push(dayPt);
+      state.weeklyDone=(state.weeklyDone||0)+doneCnt;
+    }else{
+      if(state.streak>0)showToastRed(`🔥 ${state.streak}日のストリークが燃え尽きた…😱`);
+      state.streak=0;
+      state.weekHistory.shift();
+      state.weekHistory.push(0);
+      state.companionHp=Math.max(0,state.companionHp-20);
+    }
+    state.dayHistory.unshift({date:state.lastDate,pt:dayPt,done:doneCnt});
+    if(state.dayHistory.length>30)state.dayHistory.pop();
+    // --- ROLLOVER: 未達成クエストを翌日に引き継ぎ ---
+    if(state.rolloverEnabled){
+      const missed=state.quests.filter(q=>!q.done);
+      if(missed.length>0){
+        const isDouble=state.doubleEnabled&&!doneAny;
+        state.rolloverItems=missed.map(q=>({
+          id:Date.now()+Math.random(),
+          name:q.name+(isDouble?' ×2⚡':''),
+          cat:q.cat,
+          pt:isDouble?q.pt*2:q.pt,
+          done:false,deadline:null,penaltyPt:0,
+          isRollover:true,
+        }));
+      }else{
+        state.rolloverItems=[];
+      }
+    }
+    if(!doneAny) state.missedDays=(state.missedDays||0)+1;
+    else state.missedDays=0;
+    state.quests.forEach(q=>{q.done=false;});
+    state.allCatDay=false;
+    state.penaltyApplied=[];
+    // Check weekly boss reset (Monday)
+    if(new Date().getDay()===1){
+      if(state.weeklyDone>=(state.weeklyTarget||21)){
+        state.weeklyBossKills=(state.weeklyBossKills||0)+1;
+        state.points+=100;
+        state.weeklyDone=0;
+      }
+    }
+    // Spawn new boss daily
+    spawnBoss();
+  }
+  state.lastDate=today;
+  saveState();
+}
+checkDayReset();
+
+// ============================================================
+// BOSS
+// ============================================================
+function spawnBoss(){
+  const idx=Math.floor(Math.random()*BOSSES.length);
+  state.bossIndex=idx;
+  const totalQpt=state.quests.reduce((a,q)=>a+q.pt,0)||100;
+  state.bossMaxHp=totalQpt;
+  state.bossHp=totalQpt;
+  state.bossDefeated=false;
+}
+if(state.bossMaxHp===undefined||state.bossMaxHp===0)spawnBoss();
+
+function renderBoss(){
+  const boss=BOSSES[state.bossIndex]||BOSSES[0];
+  const card=document.getElementById('bossCard');
+  const sprite=document.getElementById('bossSprite');
+  const nameEl=document.getElementById('bossName');
+  const descEl=document.getElementById('bossDesc');
+  const hpFill=document.getElementById('bossHpFill');
+  const hpText=document.getElementById('bossHpText');
+  const dmgText=document.getElementById('bossDmgText');
+  const rewardText=document.getElementById('bossRewardText');
+
+  sprite.textContent=boss.emoji;
+
+  if(state.bossDefeated){
+    card.className='boss-card boss-dead';
+    sprite.className='boss-sprite dead';
+    nameEl.textContent='✅ '+boss.name+' 撃破！';
+    nameEl.className='boss-name dead';
+    descEl.textContent='今日のボスを倒した！明日また新しい敵が現れる';
+    hpFill.style.width='0%';
+    hpFill.style.background='var(--green)';
+    hpText.textContent='DEFEATED!';
+    hpText.className='boss-hp-text dead';
+    dmgText.textContent='🎉 お疲れ様！';
+    rewardText.innerHTML=`撃破報酬: <strong style="color:var(--green)">+${boss.reward} XP 獲得済み！</strong>`;
+  }else{
+    card.className='boss-card boss-active';
+    sprite.className='boss-sprite';
+    nameEl.textContent=boss.name;
+    nameEl.className='boss-name';
+    descEl.textContent=boss.desc;
+    const pct=Math.max(0,(state.bossHp/state.bossMaxHp)*100);
+    hpFill.style.width=pct+'%';
+    const hue=pct>60?120:pct>30?30:0;
+    hpFill.style.background=`linear-gradient(90deg,hsl(${hue},80%,40%),hsl(${hue},80%,60%))`;
+    hpText.textContent=`HP ${Math.max(0,Math.round(state.bossHp))}/${state.bossMaxHp}`;
+    hpText.className='boss-hp-text';
+    dmgText.textContent='クエスト達成でダメージ！';
+    rewardText.innerHTML=`撃破報酬: <strong style="color:var(--gold)">+${boss.reward} XP ボーナス</strong>が手に入る！`;
+  }
+  // Weekly boss
+  const wPct=Math.min(100,((state.weeklyDone||0)/(state.weeklyTarget||21))*100);
+  document.getElementById('weeklyBossBar').style.width=wPct+'%';
+  document.getElementById('weeklyBossCount').textContent=`${state.weeklyDone||0}/${state.weeklyTarget||21}`;
+}
+
+function damageBoss(dmg){
+  if(state.bossDefeated)return;
+  state.bossHp=Math.max(0,state.bossHp-dmg);
+  const sprite=document.getElementById('bossSprite');
+  sprite.classList.add('shake');
+  setTimeout(()=>sprite.classList.remove('shake'),400);
+  if(state.bossHp<=0){
+    state.bossDefeated=true;
+    state.bossKills=(state.bossKills||0)+1;
+    const boss=BOSSES[state.bossIndex]||BOSSES[0];
+    state.points+=boss.reward;
+    // Victory popup
+    setTimeout(()=>{
+      document.getElementById('victoryEmoji').textContent=boss.emoji;
+      document.getElementById('victoryTitle').textContent=boss.name+' 撃破！';
+      document.getElementById('victoryReward').textContent=`+${boss.reward} XP ボーナスゲット！🎉`;
+      document.getElementById('bossVictory').classList.add('show');
+    },600);
+    checkBadges();
+  }
+  renderBoss();
+}
+
+function closeBossVictory(){
+  document.getElementById('bossVictory').classList.remove('show');
+}
+
+// ============================================================
+// FUTURE LOG
+// ============================================================
+function renderFutureLog(){
+  state.futureViews=(state.futureViews||0)+1;
+  const avg7=state.dayHistory.slice(0,7).reduce((a,d)=>a+d.done,0)/Math.max(1,Math.min(7,state.dayHistory.length));
+  const avg=Math.max(avg7,state.quests.filter(q=>q.done).length>0?1:0.5);
+  const yearDays=365;
+  const bestDays=Math.round(yearDays*0.9); // 90% completion
+  const midDays=Math.round(yearDays*avg/state.quests.length*0.7||yearDays*0.5);
+  const badDays=Math.round(yearDays*0.15);
+  const bestPt=bestDays*state.quests.reduce((a,q)=>a+q.pt,0);
+  const midPt=Math.round(midDays*avg*15);
+  const badPt=Math.round(badDays*state.quests.reduce((a,q)=>a+q.pt,0)*0.5);
+  const el=document.getElementById('futureScenarios');
+  el.innerHTML=`
+    <div class="future-row best">
+      <span class="future-emoji">🌟</span>
+      <div class="future-info">
+        <div class="future-label best">最高シナリオ（毎日続けたら）</div>
+        <div class="future-desc">1年で ${bestPt.toLocaleString()}pt 獲得・習慣が完全に定着！</div>
+      </div>
+      <div class="future-days best">${bestDays}<div style="font-size:9px;color:var(--text2)">達成日</div></div>
+    </div>
+    <div class="future-row mid">
+      <span class="future-emoji">📈</span>
+      <div class="future-info">
+        <div class="future-label mid">今のペースが続くと…</div>
+        <div class="future-desc">約 ${midPt.toLocaleString()}pt 獲得・まずまずの成長</div>
+      </div>
+      <div class="future-days mid">${midDays}<div style="font-size:9px;color:var(--text2)">達成日</div></div>
+    </div>
+    <div class="future-row bad">
+      <span class="future-emoji">😰</span>
+      <div class="future-info">
+        <div class="future-label bad">このまま諦めたら…</div>
+        <div class="future-desc">たった ${badPt.toLocaleString()}pt・1年後も何も変わってない</div>
+      </div>
+      <div class="future-days bad">${badDays}<div style="font-size:9px;color:var(--text2)">達成日</div></div>
+    </div>`;
+}
+
+// ============================================================
+// LIFE STATS
+// ============================================================
+function renderLifeStats(){
+  const grid=document.getElementById('lifeStatsGrid');
+  if(!state.lifeStats||!state.lifeStats.length){
+    grid.innerHTML='<div class="chart-empty" style="padding:20px">＋ボタンで追加しよう！<br>例: 韓国語、ピアノ、運動時間など</div>';
+    return;
+  }
+  const maxDone=Math.max(...state.lifeStats.map(s=>s.totalDone||0),1);
+  grid.innerHTML=state.lifeStats.map((ls,i)=>{
+    const color=COLOR_MAP[ls.color]||'var(--purple2)';
+    const pct=Math.round(((ls.totalDone||0)/maxDone)*100);
+    return `<div class="life-stat-item">
+      <div class="life-stat-icon">${ls.icon||'⭐'}</div>
+      <div class="life-stat-info">
+        <div class="life-stat-name">${escHtml(ls.name)}</div>
+        <div class="life-stat-bar-wrap"><div class="life-stat-bar" style="width:${pct}%;background:linear-gradient(90deg,${color}88,${color})"></div></div>
+        <div class="life-stat-nums">
+          <span class="life-stat-total">${(ls.totalDone||0)}回達成</span>
+          <span class="life-stat-streak">🔥${ls.streak||0}日連続</span>
+        </div>
+      </div>
+      <div class="life-stat-right">
+        <div class="life-stat-days">${ls.totalDone||0}</div>
+        <div class="life-stat-days-label">累計</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openLifeStatModal(){
+  document.getElementById('lifeStatName').value='';
+  document.getElementById('lifeStatIcon').value='';
+  document.getElementById('lifeStatModalBg').classList.add('show');
+  setTimeout(()=>document.getElementById('lifeStatName').focus(),300);
+}
+function closeLifeStatOutside(e){if(e.target===document.getElementById('lifeStatModalBg'))document.getElementById('lifeStatModalBg').classList.remove('show');}
+function addLifeStat(){
+  const name=document.getElementById('lifeStatName').value.trim();
+  if(!name)return;
+  const icon=document.getElementById('lifeStatIcon').value||'⭐';
+  const color=document.getElementById('lifeStatColor').value;
+  state.lifeStats=state.lifeStats||[];
+  state.lifeStats.push({id:Date.now(),name,icon,color,totalDone:0,streak:0,lastDate:''});
+  document.getElementById('lifeStatModalBg').classList.remove('show');
+  saveState();
+  renderLifeStats();
+  showToast('統計カテゴリを追加したよ！');
+}
+
+// ============================================================
+// HEATMAP
+// ============================================================
+function renderHeatmap(){
+  const hm=document.getElementById('heatmap');
+  const labels=document.getElementById('hmDayLabels');
+  const dayNames=['日','月','火','水','木','金','土'];
+  labels.innerHTML=dayNames.map(d=>`<div class="hm-day-label">${d}</div>`).join('');
+  const days=90;
+  const today=new Date();
+  const cells=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    const key=d.toDateString();
+    const val=state.heatmap?.[key]||0;
+    const maxQ=Math.max(state.quests.length,1);
+    const intensity=Math.min(4,Math.round((val/maxQ)*4));
+    const opacities=[.08,.25,.45,.65,1];
+    cells.push({key,val,intensity,opacity:opacities[intensity],dayOfWeek:d.getDay()});
+  }
+  // pad start
+  const firstDay=cells[0].dayOfWeek;
+  let html='';
+  for(let i=0;i<firstDay;i++)html+=`<div class="hm-cell" style="background:transparent"></div>`;
+  cells.forEach(c=>{
+    const title=`${c.key}: ${c.val}個達成`;
+    html+=`<div class="hm-cell" style="background:rgba(124,58,237,${c.opacity})" title="${title}"></div>`;
+  });
+  hm.innerHTML=html;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){renderQuests();renderStats();renderCompanion();renderStreak();renderBoss();renderFutureLog();}
+
+function renderQuests(){
+  const list=document.getElementById('questList');
+  const filtered=state.currentFilter==='all'?state.quests:state.quests.filter(q=>q.cat===state.currentFilter);
+  if(!filtered.length){list.innerHTML='<div class="chart-empty">📭 クエストがない！<br>下のボタンで追加しよう</div>';return;}
+  const now=new Date();
+  list.innerHTML=filtered.map(q=>{
+    let timerHtml='';
+    if(q.deadline&&!q.done){
+      const dl=new Date();dl.setHours(q.deadline,0,0,0);
+      const diff=dl-now;
+      const urgent=diff<3600000&&diff>0;
+      const past=diff<=0;
+      if(past)timerHtml=`<span class="quest-timer urgent">⌛ 時間切れ</span>`;
+      else{const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);timerHtml=`<span class="quest-timer ${urgent?'urgent':''}">⏰ あと${h>0?h+'h':''}${m}m</span>`;}
+    }
+    const urgent=q.deadline&&!q.done&&(new Date().setHours(q.deadline,0,0,0)-now)<3600000;
+    return `<div class="quest-item cat-${q.cat} ${q.done?'done':''} ${urgent&&!q.done?'urgent':''}" onclick="toggleQuest(${q.id},event)">
+      <div class="quest-check">${q.done?'✓':''}</div>
+      <div class="quest-info">
+        <div class="quest-name">${escHtml(q.name)}</div>
+        <div class="quest-meta">
+          <span class="quest-cat">${catIcon(q.cat)} ${catName(q.cat)}</span>
+          ${timerHtml}
+          ${q.penaltyPt?`<span style="font-size:9px;color:var(--red)">失敗-${q.penaltyPt}pt</span>`:''}
+        </div>
+      </div>
+      <div class="quest-pt">${q.pt} pt</div>
+      <button class="quest-del" onclick="deleteQuest(${q.id},event)">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const lv=LEVELS[state.level-1]||0;const lvN=LEVELS[state.level]||lv+100;
+  const pct=Math.min(100,((state.points-lv)/(lvN-lv))*100);
+  document.getElementById('pointsVal').textContent=state.points;
+  document.getElementById('levelBadge').textContent=`⚔️ LV.${state.level}`;
+  document.getElementById('nextLevel').textContent=`次のレベルまで: ${Math.max(0,lvN-state.points)}pt`;
+  document.getElementById('xpBar').style.width=pct+'%';
+  const done=state.quests.filter(q=>q.done).length;const total=state.quests.length;
+  document.getElementById('todayBar').style.width=(total>0?done/total*100:0)+'%';
+  document.getElementById('todayText').textContent=`${total>0?Math.round(done/total*100):0}%`;
+  document.getElementById('totalDone').textContent=state.totalDone;
+  document.getElementById('totalPt').textContent=state.totalPt;
+  document.getElementById('companionHpNum').textContent=Math.round(state.companionHp);
+}
+
+function renderCompanion(){
+  let stage=COMPANIONS[0];
+  for(const s of COMPANIONS)if(state.streak>=s.minStreak&&state.totalDone>=s.minDone)stage=s;
+  const hp=state.companionHp;
+  const card=document.getElementById('companionCard');
+  document.getElementById('companionSprite').textContent=stage.emoji;
+  document.getElementById('companionName').textContent=stage.name;
+  const hpFill=document.getElementById('companionHpFill');
+  hpFill.style.width=hp+'%';
+  hpFill.style.background=hp>60?'#4ade80':hp>30?'#fb923c':'#f87171';
+  card.classList.remove('warning','danger');
+  if(hp<=30)card.classList.add('danger');else if(hp<=60)card.classList.add('warning');
+  const statusEl=document.getElementById('companionStatus');
+  if(hp<=0)statusEl.textContent='💀 倒れた…';
+  else if(hp<=30)statusEl.textContent='😰 お腹すいた！';
+  else if(hp<=60)statusEl.textContent='😟 元気がないな…';
+  else statusEl.textContent=stage.status.length>12?stage.status.slice(0,12)+'…':stage.status;
+  document.getElementById('companionHpNum').textContent=Math.round(hp);
+  document.getElementById('feedBtn').style.display=hp<80&&state.totalPt>=50?'block':'none';
+}
+
+function feedCompanion(){
+  if(state.totalPt<50){showToast('ポイントが足りない！');return;}
+  state.points=Math.max(0,state.points-50);
+  state.companionHp=Math.min(100,state.companionHp+30);
+  const sp=document.getElementById('companionSprite');
+  sp.classList.add('happy');setTimeout(()=>sp.classList.remove('happy'),700);
+  showToast('🍎 えさをあげた！HP +30回復！');
+  saveState();render();
+}
+
+function renderStreak(){
+  const fire=document.getElementById('streakFire');
+  const count=document.getElementById('streakCount');
+  const label=document.getElementById('streakLabel');
+  const sub=document.getElementById('streakSub');
+  const warn=document.getElementById('streakWarning');
+  const s=state.streak;
+  const doneToday=state.quests.some(q=>q.done);
+  count.textContent=s;
+  if(s===0){
+    fire.textContent='🪨';
+    count.style.color='#64748b';
+    label.textContent='連続日数';sub.textContent='今日スタート！';
+    warn.classList.remove('show');
+  }else if(!doneToday){
+    fire.textContent='🔥';
+    count.style.color='#f87171';
+    label.textContent=`${s}日連続 ⚠️`;sub.textContent='今日やらないと消える！';
+    warn.classList.add('show');
+    document.getElementById('streakWarnText').textContent=`${s}日積み上げたストリークが今夜消える！`;
+  }else{
+    fire.textContent='🔥';
+    count.style.color='#fb923c';
+    label.textContent=`${s}日連続！`;
+    sub.textContent=s>=7?'最高🔥🔥':s>=3?'いい調子！':'いいスタート！';
+    warn.classList.remove('show');
+  }
+}
+
+// ============================================================
+// GRAPH PAGE
+// ============================================================
+function renderGraphPage(){
+  const days=['月','火','水','木','金','土','日'];
+  const max=Math.max(...state.weekHistory,1);
+  document.getElementById('weekBars').innerHTML=state.weekHistory.map((pt,i)=>{
+    const isToday=i===6;const h=Math.round(pt/max*100);
+    return `<div class="week-bar-wrap">
+      <div class="week-pt">${pt>0?pt:''}</div>
+      <div class="week-bar-bg"><div class="week-bar-fill ${isToday?'today':''}" style="height:${h}%"></div></div>
+      <div class="week-day" style="color:${isToday?'var(--gold)':'var(--text2)'}">${days[i]}</div>
+    </div>`;
+  }).join('');
+  const cats=[{cat:'study',label:'📚 勉強'},{cat:'health',label:'🏃 運動'},{cat:'oshi',label:'🎵 推し活'},{cat:'custom',label:'⭐ カスタム'}];
+  const totC=cats.reduce((a,{cat})=>a+(state.catDone[cat]||0),0)||1;
+  document.getElementById('catStats').innerHTML=cats.map(({cat,label})=>{
+    const v=state.catDone[cat]||0;
+    return `<div class="cat-stat-row">
+      <div class="cat-stat-label">${label}</div>
+      <div class="cat-stat-bar-wrap"><div class="cat-stat-bar ${cat}" style="width:${Math.round(v/totC*100)}%"></div></div>
+      <div class="cat-stat-count">${v}</div>
+    </div>`;
+  }).join('');
+  renderHeatmap();
+  renderLifeStats();
+}
+
+// ============================================================
+// BADGES
+// ============================================================
+function renderBadges(){
+  document.getElementById('badgesGrid').innerHTML=BADGES_DEF.map(b=>{
+    const unlocked=state.unlockedBadges.includes(b.id);
+    const isNew=state.newBadges.includes(b.id);
+    return `<div class="badge-card ${unlocked?'unlocked':'locked'}">
+      ${isNew?'<div class="badge-new">NEW!</div>':''}
+      <span class="badge-emoji">${b.emoji}</span>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>`;
+  }).join('');
+  state.newBadges=[];saveState();
+  document.getElementById('badgeDot').classList.remove('show');
+}
+
+function checkBadges(){
+  BADGES_DEF.forEach(b=>{
+    if(!state.unlockedBadges.includes(b.id)&&b.check(state)){
+      state.unlockedBadges.push(b.id);state.newBadges.push(b.id);
+      showBadgePopup(b);
+      document.getElementById('badgeDot').classList.add('show');
+    }
+  });
+}
+
+function showBadgePopup(b){
+  document.getElementById('badgePopupEmoji').textContent=b.emoji;
+  document.getElementById('badgePopupText').textContent=`バッジ獲得：${b.name}`;
+  const el=document.getElementById('badgePopup');
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+// ============================================================
+// TOGGLE QUEST
+// ============================================================
+function toggleQuest(id,e){
+  const q=state.quests.find(x=>x.id===id);if(!q)return;
+  if(!q.done){
+    q.done=true;state.points+=q.pt;state.totalDone++;state.totalPt+=q.pt;
+    state.catDone[q.cat]=(state.catDone[q.cat]||0)+1;
+    state.weekHistory[6]=(state.weekHistory[6]||0)+q.pt;
+    state.weeklyDone=(state.weeklyDone||0)+1;
+    // Deadline bonus
+    if(q.deadline){
+      const dl=new Date();dl.setHours(q.deadline,0,0,0);
+      if(new Date()<dl){state.points+=5;showToast(`+${q.pt}pt ゲット！⭐ 締め切り前ボーナス+5pt！`);}
+      else showToast(`+${q.pt}pt ゲット！⭐`);
+    }else showToast(`+${q.pt}pt ゲット！⭐`);
+    spawnParticles(e);
+    // Boss damage
+    damageBoss(q.pt);
+    // Companion HP
+    state.companionHp=Math.min(100,state.companionHp+3);
+    const sp=document.getElementById('companionSprite');
+    sp.classList.add('happy');setTimeout(()=>sp.classList.remove('happy'),700);
+    // Heatmap today
+    state.heatmap=state.heatmap||{};
+    const todayKey=new Date().toDateString();
+    state.heatmap[todayKey]=(state.heatmap[todayKey]||0)+1;
+    checkLevelUp();checkAllCatDay();checkBadges();
+  }else{
+    q.done=false;state.points=Math.max(0,state.points-q.pt);
+    state.totalDone=Math.max(0,state.totalDone-1);
+    state.catDone[q.cat]=Math.max(0,(state.catDone[q.cat]||1)-1);
+    state.weekHistory[6]=Math.max(0,(state.weekHistory[6]||0)-q.pt);
+    state.weeklyDone=Math.max(0,(state.weeklyDone||1)-1);
+    state.companionHp=Math.max(0,state.companionHp-2);
+    if(state.bossDefeated===false)state.bossHp=Math.min(state.bossMaxHp,state.bossHp+q.pt);
+  }
+  saveState();render();
+  // LOCKモード再チェック
+  if(state.lockEnabled)renderLockQuests();
+}
+
+function deleteQuest(id,e){e.stopPropagation();state.quests=state.quests.filter(q=>q.id!==id);saveState();render();}
+
+function checkLevelUp(){
+  const newLevel=LEVELS.findIndex((v,i)=>state.points<(LEVELS[i+1]||99999))+1;
+  if(newLevel>state.level){
+    state.level=newLevel;
+    document.getElementById('levelupText').textContent=`LV.${state.level}`;
+    document.getElementById('levelupOverlay').classList.add('show');
+  }
+}
+function checkAllCatDay(){
+  if(['study','health','oshi'].every(c=>state.quests.filter(q=>q.cat===c&&q.done).length>0))state.allCatDay=true;
+}
+function closeLevelUp(){document.getElementById('levelupOverlay').classList.remove('show');}
+
+// ============================================================
+// DEADLINE TIMER
+// ============================================================
+setInterval(()=>{
+  const now=new Date();let changed=false;
+  state.quests.forEach(q=>{
+    if(!q.deadline||q.done||(state.penaltyApplied||[]).includes(q.id))return;
+    const dl=new Date();dl.setHours(q.deadline,0,0,0);
+    if(now>dl){
+      state.points=Math.max(0,state.points-q.penaltyPt);
+      state.companionHp=Math.max(0,state.companionHp-5);
+      if(!state.penaltyApplied)state.penaltyApplied=[];
+      state.penaltyApplied.push(q.id);
+      showToastRed(`⏰「${q.name}」時間切れ！-${q.penaltyPt}pt`);
+      changed=true;
+    }
+  });
+  if(changed){saveState();render();}
+  renderQuests();
+},30000);
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+let notifyIntervalId=null;
+
+async function requestNotify(){
+  if(!('Notification' in window)){showToast('このブラウザは通知非対応');return;}
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){
+    state.notifyEnabled=true;saveState();
+    document.getElementById('toggleNotify').classList.add('on');
+    document.getElementById('notifyBanner').style.display='none';
+    showToast('通知をオンにしたよ！🔔');
+    setupNotifications();
+    setTimeout(()=>new Notification('HabiQuest 🔔',{body:'通知の設定完了！毎日リマインドするね⚔️'}),500);
+  }else showToast('通知が許可されなかったよ');
+}
+
+function setupNotifications(){
+  if(notifyIntervalId)clearInterval(notifyIntervalId);
+  // Check every 30min
+  notifyIntervalId=setInterval(()=>{
+    if(Notification.permission!=='granted')return;
+    const now=new Date();const h=now.getHours();const m=now.getMinutes();
+    const done=state.quests.filter(q=>q.done).length;const total=state.quests.length;
+    const pct=total>0?Math.round(done/total*100):0;
+    // 進捗通知 (12時・18時)
+    if((h===12||h===18)&&m<5){
+      new Notification('HabiQuest 📊',{body:`今日の進捗: ${pct}%（${done}/${total}クエスト完了）`});
+    }
+    // ストリーク危機通知 (21時)
+    if(h===21&&m<5&&state.streak>0&&!state.quests.some(q=>q.done)){
+      new Notification('HabiQuest 🔥 危険！',{body:`${state.streak}日のストリークが今夜消える！今すぐクエストをやろう！`});
+    }
+    // 夜の結果通知 (22時)
+    if(h===22&&m<5){
+      new Notification('HabiQuest 🌙 今日の結果',{body:`${pct}% 達成！（${done}/${total}クエスト）連続${state.streak}日🔥`});
+    }
+    // 未完了なら30分ごとに催促 (9〜21時)
+    if(h>=9&&h<=21&&done<total&&m<5){
+      new Notification('HabiQuest ⚔️',{body:`まだ${total-done}個残ってるよ！やっつけよう！`});
+    }
+  },30*60*1000);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(name==='Stats')renderGraphPage();
+  if(name==='Badges')renderBadges();
+  if(name==='Gacha')renderGachaPage();
+  if(name==='AI')initAIPage();
+}
+function filterTab(el,cat){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');state.currentFilter=cat;renderQuests();
+}
+
+// ============================================================
+// ADD QUEST
+// ============================================================
+function toggleDeadlineFields(){
+  document.getElementById('deadlineFields').classList.toggle('show',document.getElementById('deadlineCheck').checked);
+}
+function openModal(){
+  document.getElementById('questNameInput').value='';
+  document.getElementById('deadlineCheck').checked=false;
+  document.getElementById('deadlineFields').classList.remove('show');
+  document.getElementById('modalOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('questNameInput').focus(),400);
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+function addQuest(){
+  const name=document.getElementById('questNameInput').value.trim();if(!name)return;
+  const cat=document.getElementById('questCatInput').value;
+  const pt=parseInt(document.getElementById('questPtInput').value);
+  const hasDeadline=document.getElementById('deadlineCheck').checked;
+  const deadline=hasDeadline?parseInt(document.getElementById('deadlineHour').value):null;
+  const penaltyPt=hasDeadline?parseInt(document.getElementById('deadlinePenalty').value):0;
+  state.quests.push({id:Date.now(),name,cat,pt,done:false,deadline,penaltyPt});
+  closeModal();state.currentFilter='all';
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  saveState();render();showToast('クエストを追加した！🗡️');
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function confirmReset(){
+  if(confirm('本当にすべてのデータを消す？取り消せないよ！')){
+    localStorage.removeItem('habiquest_v4');location.reload();
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.className='toast green show';t.textContent=msg;
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function showToastRed(msg){
+  const t=document.getElementById('toast');
+  t.className='toast red show';t.textContent=msg;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function catIcon(c){return{study:'📚',health:'🏃',oshi:'🎵',custom:'⭐'}[c]||'⭐';}
+function catName(c){return{study:'勉強・宿題',health:'運動・健康',oshi:'推し活・趣味',custom:'カスタム'}[c]||'';}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function spawnParticles(e){
+  const emojis=['⭐','✨','🌟','💫','🎉','⚡','🔥','⚔️'];
+  const x=e?.clientX||window.innerWidth/2;const y=e?.clientY||window.innerHeight/2;
+  for(let i=0;i<7;i++){
+    const el=document.createElement('div');el.className='particle';
+    el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left=(x+(Math.random()-.5)*90)+'px';
+    el.style.top=(y+(Math.random()-.5)*60)+'px';
+    el.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1600);
+  }
+}
+
+// PWA
+if('serviceWorker' in navigator){
+  const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>e.respondWith(caches.open('hq-v4').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;})))))`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
+}
+
+// ============================================================
+// LOCK MODE
+// ============================================================
+function checkLockMode(){
+  if(!state.lockEnabled)return;
+  const done=state.quests.filter(q=>q.done).length;
+  const total=state.quests.length;
+  if(total===0)return;
+  const now=new Date();
+  const hour=now.getHours();
+  // ロックは9時〜23時だけ有効（夜中は解放）
+  if(hour<9||hour>=23){hideLock();return;}
+  if(done<total){
+    showLockScreen();
+  }else{
+    hideLock();
+  }
+}
+
+function showLockScreen(){
+  const overlay=document.getElementById('lockOverlay');
+  overlay.classList.add('show');
+  renderLockQuests();
+}
+
+function hideLock(){
+  document.getElementById('lockOverlay').classList.remove('show');
+}
+
+function renderLockQuests(){
+  const done=state.quests.filter(q=>q.done).length;
+  const total=state.quests.length;
+  const pct=total>0?Math.round(done/total*100):0;
+  const bar=document.getElementById('lockProgressBar');
+  bar.style.width=pct+'%';
+  bar.className='lock-progress-bar'+(pct===100?' full':'');
+  document.getElementById('lockProgressLabel').textContent=pct+'% 達成';
+  document.getElementById('lockProgressCount').textContent=`${done}/${total}`;
+  document.getElementById('lockUnlockMsg').textContent=
+    pct===100?'🎉 全部達成！ロック解除！':
+    pct>=50?`あと${total-done}個！もう少し！`:
+    `${total-done}個残ってる！やっつけよう！`;
+  // ロッククエストリスト
+  const list=document.getElementById('lockQuestList');
+  list.innerHTML=state.quests.map(q=>`
+    <div class="lock-quest-item ${q.done?'done':''}" onclick="toggleQuestFromLock(${q.id})">
+      <div class="lock-quest-check">${q.done?'✓':''}</div>
+      <div class="lock-quest-name">${escHtml(q.name)}</div>
+      <div class="lock-quest-pt">${q.done?'✅':'+'+(q.pt)+'pt'}</div>
+    </div>`).join('');
+  // 全部終わったら自動解除
+  if(done>=total){
+    setTimeout(()=>{
+      hideLock();
+      showToast('🔓 全部達成！ロック解除！🎉');
+      spawnParticles({clientX:window.innerWidth/2,clientY:window.innerHeight/2});
+    },600);
+  }
+}
+
+function toggleQuestFromLock(id){
+  toggleQuest(id,{clientX:window.innerWidth/2,clientY:window.innerHeight/2});
+  renderLockQuests();
+}
+
+// ============================================================
+// ROLLOVER (翌日引き継ぎ)
+// ============================================================
+function applyRollover(){
+  if(!state.rolloverEnabled||!state.rolloverItems||!state.rolloverItems.length)return;
+  // 引き継ぎクエストを今日のリストに追加
+  state.quests.push(...state.rolloverItems);
+  // バナー表示
+  const banner=document.getElementById('rolloverBanner');
+  const list=document.getElementById('rolloverList');
+  list.innerHTML=state.rolloverItems.map(q=>`
+    <div class="rollover-item">
+      <div class="rollover-item-dot"></div>
+      <span>${escHtml(q.name)}</span>
+      <span style="font-family:'Orbitron',monospace;font-size:10px;color:var(--orange);margin-left:auto">+${q.pt}pt</span>
+    </div>`).join('');
+  banner.classList.add('show');
+  state.rolloverItems=[];
+  saveState();
+  // バナーを引き継ぎ後にホームに移動
+  const home=document.getElementById('pageHome');
+  const bossCard=document.getElementById('bossCard');
+  home.insertBefore(banner,bossCard);
+}
+
+// ============================================================
+// GACHA
+// ============================================================
+const GACHA_POOL=[
+  // N コモン (60%)
+  {id:'n1',emoji:'⭐',name:'応援の星',    rarity:'N',effect:'気分UP！',      weight:12},
+  {id:'n2',emoji:'🍵',name:'緑茶',        rarity:'N',effect:'ひと息つこう',  weight:12},
+  {id:'n3',emoji:'📎',name:'クリップ',    rarity:'N',effect:'メモをまとめる',weight:12},
+  {id:'n4',emoji:'🪶',name:'羽ペン',      rarity:'N',effect:'勉強が楽しくなる！',weight:12},
+  {id:'n5',emoji:'🍀',name:'四つ葉',      rarity:'N',effect:'今日はラッキー',weight:12},
+  // R レア (28%)
+  {id:'r1',emoji:'🗡️',name:'冒険者の剣', rarity:'R',effect:'クエストpt+5%', weight:7},
+  {id:'r2',emoji:'🛡️',name:'守りの盾',   rarity:'R',effect:'相棒HP-10%防御',weight:7},
+  {id:'r3',emoji:'🔮',name:'予言の水晶', rarity:'R',effect:'ストリーク保険',weight:7},
+  {id:'r4',emoji:'📯',name:'勝利のラッパ',rarity:'R',effect:'ボスダメ+10%', weight:7},
+  // SR スーパーレア (10%)
+  {id:'sr1',emoji:'🌙',name:'月の加護',   rarity:'SR',effect:'翌日XP×1.5倍',weight:3},
+  {id:'sr2',emoji:'⚡',name:'雷の加護',   rarity:'SR',effect:'クエストpt+20%',weight:3},
+  {id:'sr3',emoji:'🦄',name:'ユニコーン', rarity:'SR',effect:'相棒HP全回復！',weight:2},
+  {id:'sr4',emoji:'🏹',name:'神弓矢',     rarity:'SR',effect:'ボスを即50ダメ',weight:2},
+  // SSR 超レア (2%)
+  {id:'ssr1',emoji:'👑',name:'黄金の王冠', rarity:'SSR',effect:'XP×2倍（今日）',weight:1},
+  {id:'ssr2',emoji:'🐉',name:'龍の鱗',    rarity:'SSR',effect:'ストリーク+3日',weight:1},
+];
+
+const TOTAL_WEIGHT=GACHA_POOL.reduce((a,i)=>a+i.weight,0);
+
+function drawOne(){
+  let r=Math.random()*TOTAL_WEIGHT,cumul=0;
+  for(const item of GACHA_POOL){cumul+=item.weight;if(r<cumul)return item;}
+  return GACHA_POOL[0];
+}
+
+function doGacha(times){
+  const cost=times===1?50:450;
+  if(state.points<cost){showToastRed(`ポイントが足りない！${cost}pt必要`);return;}
+  state.points-=cost;
+  const results=Array.from({length:times},()=>drawOne());
+  // インベントリ更新
+  state.gachaInventory=state.gachaInventory||{};
+  results.forEach(item=>{
+    if(!state.gachaInventory[item.id])state.gachaInventory[item.id]={...item,count:0};
+    state.gachaInventory[item.id].count++;
+    // SSRの即時効果
+    if(item.id==='ssr2'){state.streak=Math.max(0,state.streak)+3;showToast('🐉 ストリーク+3日！');}
+    if(item.id==='sr3'){state.companionHp=100;showToast('🦄 相棒HP全回復！');}
+  });
+  saveState();
+  // ボールアニメ
+  const ball=document.getElementById('gachaBall');
+  ball.classList.add('spin');
+  setTimeout(()=>{
+    ball.classList.remove('spin');
+    showGachaResult(results);
+    renderGachaPage();
+    render();
+  },900);
+}
+
+function showGachaResult(results){
+  const overlay=document.getElementById('gachaResultOverlay');
+  const grid=document.getElementById('gachaResultGrid');
+  const title=document.getElementById('gachaResultTitle');
+  const hasSSR=results.some(r=>r.rarity==='SSR');
+  const hasSR=results.some(r=>r.rarity==='SR');
+  title.textContent=hasSSR?'✨ SSR GET!! ✨':hasSR?'🌟 SR GET! 🌟':'RESULT';
+  title.style.color=hasSSR?'#fbbf24':hasSR?'#a855f7':'#e2e8f0';
+  grid.innerHTML=results.map((item,i)=>{
+    const rarityClass=item.rarity==='SSR'?'is-ssr':item.rarity==='SR'?'is-sr':'';
+    return `<div class="gacha-result-item ${rarityClass}" style="animation-delay:${i*0.08}s">
+      <span class="gacha-result-emoji">${item.emoji}</span>
+      <div class="gacha-result-name">${item.name}</div>
+      <div style="margin-top:3px">${rarityBadge(item.rarity)}</div>
+    </div>`;
+  }).join('');
+  overlay.classList.add('show');
+}
+
+function closeGachaResult(){
+  document.getElementById('gachaResultOverlay').classList.remove('show');
+}
+
+function rarityBadge(r){
+  const cls={N:'rarity-n',R:'rarity-r',SR:'rarity-sr',SSR:'rarity-ssr'}[r]||'rarity-n';
+  return `<span class="${cls}">${r}</span>`;
+}
+
+function renderGachaPage(){
+  document.getElementById('gachaPtVal').textContent=state.points+' pt';
+  const inv=state.gachaInventory||{};
+  const items=Object.values(inv).filter(i=>i.count>0);
+  document.getElementById('inventoryCount').textContent=items.length;
+  const grid=document.getElementById('gachaInventory');
+  if(!items.length){
+    grid.innerHTML='<div style="text-align:center;color:#64748b;font-size:12px;padding:20px;grid-column:1/-1">まだアイテムがないよ！ガチャを引こう</div>';
+    return;
+  }
+  const order={SSR:0,SR:1,R:2,N:3};
+  items.sort((a,b)=>order[a.rarity]-order[b.rarity]);
+  grid.innerHTML=items.map(item=>`
+    <div class="gacha-item-card rarity-${item.rarity.toLowerCase()}-bg">
+      <div class="gacha-item-rarity">${rarityBadge(item.rarity)}</div>
+      <span class="gacha-item-emoji">${item.emoji}</span>
+      <div class="gacha-item-name">${item.name}</div>
+      <div class="gacha-item-count">×${item.count}</div>
+      <div class="gacha-item-effect">${item.effect}</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// API KEY 管理
+// ============================================================
+function getApiKey(){return localStorage.getItem('habiquest_apikey')||'';}
+
+function saveApiKey(){
+  const key=document.getElementById('apiKeyInput').value.trim();
+  if(!key.startsWith('sk-ant-')){
+    showToastRed('❌ キーの形式が違うよ（sk-ant- で始まるはず）');return;
+  }
+  localStorage.setItem('habiquest_apikey',key);
+  updateApiKeyUI();
+  showToast('🔑 APIキーを保存したよ！');
+  aiInitialized=false; // 再初期化
+}
+
+function clearApiKey(){
+  if(!confirm('APIキーを削除する？'))return;
+  localStorage.removeItem('habiquest_apikey');
+  document.getElementById('apiKeyInput').value='';
+  updateApiKeyUI();
+  showToast('🗑️ APIキーを削除したよ');
+  aiInitialized=false;
+}
+
+function updateApiKeyUI(){
+  const key=getApiKey();
+  const sub=document.getElementById('aiKeySub')||document.getElementById('apiKeySub');
+  const status=document.getElementById('apiKeyStatus');
+  const clearRow=document.getElementById('apiKeyClearRow');
+  const inputRow=document.getElementById('apiKeyInputRow');
+  if(key){
+    if(sub)sub.textContent='設定済み ✓ — AIアドバイスが使えます';
+    if(status)status.textContent='✅';
+    if(clearRow)clearRow.style.display='block';
+    if(inputRow)inputRow.style.display='none';
+  }else{
+    if(sub)sub.textContent='未設定 — AIアドバイスが使えません';
+    if(status)status.textContent='❌';
+    if(clearRow)clearRow.style.display='none';
+    if(inputRow)inputRow.style.display='flex';
+  }
+  // AIページのバナーも更新
+  const aiBanner=document.getElementById('aiNoBanner');
+  if(aiBanner)aiBanner.style.display=key?'none':'block';
+}
+
+// ============================================================
+// AI ADVICE
+// ============================================================
+let aiInitialized=false;
+
+function initAIPage(){
+  updateApiKeyUI();
+  if(aiInitialized)return;
+  aiInitialized=true;
+  const key=getApiKey();
+  if(key){
+    generateWeeklySummary();
+  }else{
+    document.getElementById('aiSummaryBody').textContent='⚙️ 設定タブでAPIキーを入力するとAIが使えるよ！';
+    document.getElementById('aiSummarySub').textContent='APIキー未設定';
+  }
+}
+
+async function generateWeeklySummary(){
+  const key=getApiKey();
+  if(!key){
+    document.getElementById('aiSummaryBody').textContent='⚙️ 設定タブでAPIキーを入力してね！';
+    return;
+  }
+  const sub=document.getElementById('aiSummarySub');
+  const body=document.getElementById('aiSummaryBody');
+  sub.textContent='分析中…';
+  body.innerHTML='<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
+  const stats=buildStatsPrompt();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:400,
+        system:'あなたは習慣管理アプリのAIコーチです。中学生のユーザーに対して、フレンドリーでポジティブ、かつ具体的なアドバイスを日本語で短くまとめてください。絵文字を使って読みやすくしてください。',
+        messages:[{role:'user',content:`以下の習慣データを元に、今週の振り返りと来週へのアドバイスを3〜4文でまとめてください。\n\n${stats}`}]
+      })
+    });
+    const d=await res.json();
+    if(d.error){throw new Error(d.error.message);}
+    const text=d.content?.[0]?.text||'データが取れなかったよ。';
+    body.textContent=text;
+    sub.textContent='AIが分析しました ✨';
+  }catch(e){
+    body.textContent='⚠️ エラー: '+e.message+'\n\n'+buildLocalAdvice();
+    sub.textContent='エラー — ローカル分析を表示中';
+  }
+}
+
+async function aiAsk(question){
+  document.getElementById('aiInput').value=question;
+  await aiSend();
+}
+
+async function aiSend(){
+  const input=document.getElementById('aiInput');
+  const q=input.value.trim();
+  if(!q)return;
+  const key=getApiKey();
+  if(!key){showToastRed('⚙️ 設定タブでAPIキーを入力してね！');return;}
+  input.value='';
+  const box=document.getElementById('aiChatBox');
+  box.innerHTML+=`<div class="ai-chat-msg user">${escHtml(q)}</div>`;
+  const loadId='ai-load-'+Date.now();
+  box.innerHTML+=`<div class="ai-chat-msg ai" id="${loadId}"><div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div></div>`;
+  box.scrollTop=box.scrollHeight;
+  const stats=buildStatsPrompt();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:300,
+        system:`あなたは習慣管理アプリHabiQuestのAIコーチです。中学生のユーザーに対して、フレンドリーに日本語で答えてください。絵文字を使ってテンションよく、でも具体的に。150文字以内でコンパクトに。\n\nユーザーのデータ:\n${stats}`,
+        messages:[{role:'user',content:q}]
+      })
+    });
+    const d=await res.json();
+    if(d.error){throw new Error(d.error.message);}
+    const text=d.content?.[0]?.text||'うまく答えられなかったよ…';
+    document.getElementById(loadId).textContent=text;
+  }catch(e){
+    document.getElementById(loadId).textContent='❌ '+e.message;
+  }
+  box.scrollTop=box.scrollHeight;
+}
+
+function buildStatsPrompt(){
+  const done7=state.dayHistory.slice(0,7).reduce((a,d)=>a+d.done,0);
+  const pt7=state.dayHistory.slice(0,7).reduce((a,d)=>a+d.pt,0);
+  const worstCat=Object.entries(state.catDone||{}).sort((a,b)=>a[1]-b[1])[0];
+  const bestCat=Object.entries(state.catDone||{}).sort((a,b)=>b[1]-a[1])[0];
+  return `- 連続日数(ストリーク): ${state.streak}日
+- 総達成クエスト数: ${state.totalDone}個
+- 累計XP: ${state.totalPt}pt
+- 今週の達成数: ${done7}個
+- 今週獲得XP: ${pt7}pt
+- 現在のレベル: ${state.level}
+- 相棒HP: ${Math.round(state.companionHp)}%
+- 最も達成できているカテゴリ: ${bestCat?bestCat[0]:'不明'}(${bestCat?bestCat[1]:0}回)
+- 最も苦手なカテゴリ: ${worstCat?worstCat[0]:'不明'}(${worstCat?worstCat[1]:0}回)`;
+}
+
+function buildLocalAdvice(){
+  const s=state;
+  const lines=[];
+  if(s.streak>=7)lines.push('🔥 '+s.streak+'日連続！この調子で続けよう！');
+  else if(s.streak>=3)lines.push('🌱 '+s.streak+'日連続中！あと少しで習慣になるよ！');
+  else lines.push('📌 毎日少しずつでもやってみよう！');
+  const worst=Object.entries(s.catDone||{}).sort((a,b)=>a[1]-b[1])[0];
+  if(worst&&worst[1]<3)lines.push(`📉 「${worst[0]}」が苦手みたい。小さいクエストから始めてみて！`);
+  if(s.companionHp<50)lines.push('😰 相棒のHPが低いよ！えさをあげてね。');
+  return lines.join('\n');
+}
+
+// ============================================================
+// SETTINGS TOGGLES
+// ============================================================
+function toggleLockSetting(){
+  state.lockEnabled=!state.lockEnabled;
+  document.getElementById('toggleLock').classList.toggle('on',state.lockEnabled);
+  saveState();
+  if(state.lockEnabled){
+    showToast('🔒 LOCKモードON！未達成はロックされるよ');
+    checkLockMode();
+  }else{
+    hideLock();
+    showToast('🔓 LOCKモードOFF');
+  }
+}
+function toggleRolloverSetting(){
+  state.rolloverEnabled=!state.rolloverEnabled;
+  document.getElementById('toggleRollover').classList.toggle('on',state.rolloverEnabled);
+  saveState();
+  showToast(state.rolloverEnabled?'📋 翌日引き継ぎON！':'📋 翌日引き継ぎOFF');
+}
+function toggleDoubleSetting(){
+  state.doubleEnabled=!state.doubleEnabled;
+  document.getElementById('toggleDouble').classList.toggle('on',state.doubleEnabled);
+  saveState();
+  showToast(state.doubleEnabled?'2️⃣ 2倍ペナルティON！':'2️⃣ 2倍ペナルティOFF');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+if(state.notifyEnabled){
+  document.getElementById('toggleNotify').classList.add('on');
+  document.getElementById('notifyBanner').style.display='none';
+  setupNotifications();
+}
+// 設定トグルの復元
+document.getElementById('toggleLock').classList.toggle('on',!!state.lockEnabled);
+document.getElementById('toggleRollover').classList.toggle('on',!!state.rolloverEnabled);
+document.getElementById('toggleDouble').classList.toggle('on',!!state.doubleEnabled);
+// ロールオーバー適用（日付が変わっていた場合）
+applyRollover();
+if(state.newBadges.length>0)document.getElementById('badgeDot').classList.add('show');
+checkBadges();
+render();
+updateApiKeyUI();
+setTimeout(()=>checkLockMode(),800);
+</script>
+
+</body>
+</html>
